@@ -1,0 +1,17 @@
+server:
+  port: 8084
+
+spring:
+  application:
+    name: market-ingestion-service
+
+ingestion:
+  binance:
+    ws-url: wss://stream.binance.com:9443/ws/btcusdt@kline_1m
+  streaming-service-url: http://localhost:8083/api/v1/stream/publish
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

@@ -1,0 +1,29 @@
+server:
+  port: 8082 # Port 8082 for history-service (leaves 8080 open for API Gateway)
+
+spring:
+  application:
+    name: history-service
+
+  # PostgreSQL Database Connection
+  datasource:
+    url: jdbc:postgresql://localhost:5432/tradingview_db
+    username: postgres
+    password: Govind@123
+    driver-class-name: org.postgresql.Driver
+
+  # JPA & Hibernate Settings
+  jpa:
+    hibernate:
+      ddl-auto: update # Automatically creates the candles table on startup
+    show-sql: false
+    properties:
+      hibernate:
+        format_sql: false
+        jdbc:
+          batch_size: 1000 # Optimized bulk candle queries
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/

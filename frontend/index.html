@@ -1,0 +1,919 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TradingView Liquid — 8K High-DPI Workspace</title>
+    <script src="https://unpkg.com/lightweight-charts@4.2.1/dist/lightweight-charts.standalone.production.js"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+          --bg-mesh: radial-gradient(circle at 12% 18%, rgba(41, 98, 255, 0.14), transparent 42%),
+                     radial-gradient(circle at 86% 14%, rgba(8, 153, 129, 0.13), transparent 40%),
+                     radial-gradient(circle at 75% 88%, rgba(168, 85, 247, 0.10), transparent 45%),
+                     #eef2f9;
+          --glass: rgba(255, 255, 255, 0.72);
+          --glass-strong: rgba(255, 255, 255, 0.88);
+          --glass-hover: rgba(255, 255, 255, 0.95);
+          --border: rgba(255, 255, 255, 0.85);
+          --border-outer: rgba(15, 23, 42, 0.08);
+          --shadow: 0 8px 32px rgba(15, 23, 42, 0.06), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+          --text-primary: #0f172a;
+          --text-secondary: #64748b;
+          --accent: #2962ff;
+          --green: #089981;
+          --red: #f23645;
+          --chart-bg: rgba(255, 255, 255, 0.82);
+          --grid-line: rgba(148, 163, 184, 0.16);
+        }
+
+        body.dark {
+          --bg-mesh: radial-gradient(circle at 14% 16%, rgba(41, 98, 255, 0.22), transparent 42%),
+                     radial-gradient(circle at 85% 18%, rgba(16, 185, 129, 0.16), transparent 40%),
+                     radial-gradient(circle at 75% 88%, rgba(139, 92, 246, 0.16), transparent 45%),
+                     #070b14;
+          --glass: rgba(15, 23, 42, 0.62);
+          --glass-strong: rgba(15, 23, 42, 0.80);
+          --glass-hover: rgba(30, 41, 59, 0.85);
+          --border: rgba(255, 255, 255, 0.12);
+          --border-outer: rgba(255, 255, 255, 0.08);
+          --shadow: 0 12px 40px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.10);
+          --text-primary: #f1f5f9;
+          --text-secondary: #94a3b8;
+          --chart-bg: rgba(11, 16, 28, 0.72);
+          --grid-line: rgba(148, 163, 184, 0.08);
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; -webkit-font-smoothing: antialiased; }
+
+        body {
+          font-family: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
+          background: var(--bg-mesh);
+          color: var(--text-primary);
+          height: 100vh;
+          overflow: hidden;
+          padding: 8px;
+          transition: background 0.35s ease, color 0.25s ease;
+        }
+
+        .app-shell {
+          display: grid;
+          grid-template-rows: 48px 1fr;
+          grid-template-columns: 52px 1fr 310px 46px;
+          gap: 8px;
+          height: 100%;
+        }
+
+        /* Liquid Glass Surface */
+        .glass-panel {
+          background: var(--glass);
+          backdrop-filter: blur(24px) saturate(185%);
+          -webkit-backdrop-filter: blur(24px) saturate(185%);
+          border: 1px solid var(--border);
+          outline: 1px solid var(--border-outer);
+          box-shadow: var(--shadow);
+          border-radius: 14px;
+        }
+
+        /* Top Bar */
+        .topbar {
+          grid-column: 1 / -1;
+          display: flex;
+          align-items: center;
+          justify-content: space-between;
+          padding: 0 12px;
+        }
+        .topbar-left, .topbar-right { display: flex; align-items: center; gap: 4px; }
+        .divider { width: 1px; height: 20px; background: var(--border-outer); margin: 0 6px; }
+
+        .avatar {
+          width: 28px; height: 28px; border-radius: 50%;
+          background: linear-gradient(135deg, #10b981, #059669);
+          color: #fff; font-weight: 700; font-size: 12px;
+          display: grid; place-items: center; margin-right: 4px;
+          box-shadow: 0 2px 8px rgba(16, 185, 129, 0.35);
+        }
+
+        .tb-btn {
+          border: 1px solid transparent;
+          background: transparent;
+          color: var(--text-primary);
+          padding: 6px 9px;
+          border-radius: 9px;
+          cursor: pointer;
+          font-size: 12.5px;
+          font-weight: 500;
+          display: inline-flex;
+          align-items: center;
+          gap: 6px;
+          transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tb-btn:hover { background: var(--glass-hover); transform: translateY(-0.5px); }
+        .tb-btn.active {
+          background: linear-gradient(135deg, rgba(41, 98, 255, 0.16), rgba(41, 98, 255, 0.08));
+          border-color: rgba(41, 98, 255, 0.35);
+          color: var(--accent);
+          font-weight: 600;
+        }
+        .symbol-btn { font-weight: 700; font-size: 13.5px; }
+        .tf-btn { min-width: 30px; justify-content: center; padding: 5px 7px; }
+
+        .trade-btn {
+          background: var(--glass-strong);
+          border: 1px solid var(--border-outer);
+          font-weight: 600;
+          padding: 6px 14px;
+        }
+        .pro-btn {
+          background: linear-gradient(135deg, #2962ff, #6366f1);
+          color: #fff;
+          font-weight: 600;
+          padding: 6px 14px;
+          box-shadow: 0 4px 14px rgba(41, 98, 255, 0.32);
+        }
+
+        /* Left Drawing Rail */
+        .leftbar, .rightrail {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          padding: 10px 0;
+          gap: 6px;
+        }
+        .tool-btn {
+          width: 36px; height: 36px;
+          border: 1px solid transparent;
+          background: transparent;
+          border-radius: 10px;
+          cursor: pointer;
+          display: grid;
+          place-items: center;
+          color: var(--text-secondary);
+          transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .tool-btn:hover { background: var(--glass-hover); color: var(--text-primary); }
+        .tool-btn.active {
+          background: rgba(41, 98, 255, 0.14);
+          border-color: rgba(41, 98, 255, 0.35);
+          color: var(--accent);
+        }
+        .tool-sep { width: 22px; height: 1px; background: var(--border-outer); margin: 4px 0; }
+
+        /* Center Chart Area */
+        .chart-area {
+          background: var(--chart-bg);
+          display: flex;
+          flex-direction: column;
+          overflow: hidden;
+          position: relative;
+        }
+        #chart-wrapper { position: relative; flex: 1; width: 100%; overflow: hidden; }
+        #chart { width: 100%; height: 100%; }
+        #draw-overlay { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+        #draw-overlay.drawing-active { pointer-events: auto; cursor: crosshair; }
+
+        /* Liquid Chart HUD */
+        .chart-hud {
+          position: absolute;
+          top: 12px; left: 16px;
+          z-index: 6;
+          pointer-events: none;
+          display: flex;
+          flex-direction: column;
+          gap: 7px;
+        }
+        .hud-title-row {
+          display: flex; align-items: center; gap: 10px;
+          font-size: 14px; font-weight: 700; pointer-events: auto;
+        }
+        .live-pill {
+          display: inline-flex; align-items: center; gap: 6px;
+          font-size: 11px; padding: 3px 10px; border-radius: 999px;
+          background: rgba(8, 153, 129, 0.14);
+          border: 1px solid rgba(8, 153, 129, 0.28);
+          color: var(--green); font-weight: 600;
+        }
+        .live-dot {
+          width: 6px; height: 6px; border-radius: 50%;
+          background: var(--green); box-shadow: 0 0 8px var(--green);
+          animation: pulse 1.4s infinite;
+        }
+        @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:0.35} }
+
+        .order-boxes { display: flex; align-items: center; gap: 6px; pointer-events: auto; }
+        .order-btn {
+          display: flex; flex-direction: column; align-items: center;
+          padding: 4px 12px; border-radius: 10px;
+          background: var(--glass-strong);
+          backdrop-filter: blur(12px);
+          cursor: pointer; min-width: 82px; font-size: 12px; font-weight: 700;
+          font-variant-numeric: tabular-nums;
+          transition: transform 0.15s ease;
+        }
+        .order-btn:hover { transform: scale(1.03); }
+        .order-btn.sell { border: 1px solid rgba(242, 54, 69, 0.45); color: var(--red); }
+        .order-btn.buy { border: 1px solid rgba(41, 98, 255, 0.45); color: var(--accent); }
+        .order-btn small { font-size: 9px; font-weight: 600; opacity: 0.85; }
+        .spread-val { font-size: 11px; color: var(--text-secondary); font-variant-numeric: tabular-nums; }
+
+        .ohlc-legend {
+          font-size: 12px; color: var(--text-secondary);
+          display: flex; gap: 10px; font-variant-numeric: tabular-nums;
+        }
+        .ohlc-legend span b { font-weight: 600; color: var(--text-primary); }
+
+        .indicator-pills { display: flex; gap: 6px; pointer-events: auto; }
+        .ind-chip {
+          font-size: 11px;
+          background: var(--glass-strong);
+          backdrop-filter: blur(12px);
+          border: 1px solid var(--border-outer);
+          padding: 3px 10px; border-radius: 999px;
+          color: var(--text-secondary);
+          display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+          font-variant-numeric: tabular-nums;
+        }
+        .ind-chip.on { border-color: rgba(41, 98, 255, 0.45); color: var(--text-primary); }
+
+        /* Floating Glass Drawing Strip */
+        .floating-bar {
+          position: absolute; top: 12px; left: 50%; transform: translateX(-50%);
+          z-index: 6;
+          background: var(--glass-strong);
+          backdrop-filter: blur(20px);
+          border: 1px solid var(--border);
+          outline: 1px solid var(--border-outer);
+          box-shadow: var(--shadow);
+          border-radius: 12px;
+          padding: 4px 6px;
+          display: flex; align-items: center; gap: 4px;
+        }
+        .floating-bar button {
+          border: none; background: transparent; color: var(--text-secondary);
+          width: 28px; height: 28px; border-radius: 8px; cursor: pointer;
+          display: grid; place-items: center;
+        }
+        .floating-bar button:hover { background: var(--glass-hover); color: var(--text-primary); }
+        .floating-bar button.active { background: rgba(41, 98, 255, 0.16); color: var(--accent); }
+
+        /* Bottom Range Bar */
+        .chart-bottombar {
+          height: 34px;
+          border-top: 1px solid var(--border-outer);
+          display: flex; align-items: center; justify-content: space-between;
+          padding: 0 14px; font-size: 12px; color: var(--text-secondary);
+          font-variant-numeric: tabular-nums;
+        }
+        .range-btns { display: flex; gap: 4px; }
+        .range-btns button {
+          border: none; background: transparent; color: var(--text-secondary);
+          padding: 3px 8px; border-radius: 6px; cursor: pointer; font-size: 12px; font-weight: 500;
+        }
+        .range-btns button:hover { background: var(--glass-hover); color: var(--text-primary); }
+
+        /* Right Watchlist & Summary */
+        .rightbar { display: flex; flex-direction: column; overflow: hidden; }
+        .wl-header {
+          padding: 12px 14px; display: flex; justify-content: space-between; align-items: center;
+          font-weight: 700; font-size: 13px; border-bottom: 1px solid var(--border-outer);
+        }
+        .wl-cols {
+          display: grid; grid-template-columns: 1.2fr 1fr 0.8fr 0.8fr;
+          padding: 7px 14px; font-size: 11px; color: var(--text-secondary);
+          border-bottom: 1px solid var(--border-outer);
+        }
+        .wl-cols span:not(:first-child) { text-align: right; }
+        .wl-list { flex: 1; overflow-y: auto; padding: 4px 6px; }
+        .wl-row {
+          display: grid; grid-template-columns: 1.2fr 1fr 0.8fr 0.8fr;
+          padding: 8px 10px; border-radius: 10px; font-size: 12px;
+          cursor: pointer; align-items: center; margin-bottom: 2px;
+          transition: background 0.15s ease;
+        }
+        .wl-row:hover { background: var(--glass-hover); }
+        .wl-row.active { background: rgba(41, 98, 255, 0.12); }
+        .wl-row span:not(:first-child) { text-align: right; font-variant-numeric: tabular-nums; }
+        .wl-sym { font-weight: 600; display: flex; align-items: center; gap: 7px; }
+        .sym-dot {
+          width: 18px; height: 18px; border-radius: 50%;
+          font-size: 10px; color: #fff; display: grid; place-items: center; font-weight: 700;
+        }
+        .up { color: var(--green); }
+        .down { color: var(--red); }
+
+        .details-card {
+          border-top: 1px solid var(--border-outer);
+          padding: 14px;
+          display: flex; flex-direction: column; gap: 6px;
+          background: linear-gradient(180deg, transparent, rgba(41, 98, 255, 0.03));
+        }
+        .details-title { font-weight: 700; font-size: 14px; display: flex; justify-content: space-between; }
+        .details-sub { font-size: 11px; color: var(--text-secondary); }
+        .details-price-row { display: flex; align-items: baseline; gap: 6px; margin-top: 2px; }
+        .details-price { font-size: 28px; font-weight: 700; letter-spacing: -0.5px; font-variant-numeric: tabular-nums; }
+        .details-chg { font-size: 13px; font-weight: 600; font-variant-numeric: tabular-nums; }
+        .range-bar-wrap { margin-top: 6px; font-size: 11px; color: var(--text-secondary); }
+        .range-bar-labels { display: flex; justify-content: space-between; margin-bottom: 5px; font-variant-numeric: tabular-nums; }
+        .range-track { height: 5px; background: var(--border-outer); border-radius: 999px; position: relative; overflow: hidden; }
+        .range-fill {
+          position: absolute; height: 100%; border-radius: 999px;
+          background: linear-gradient(90deg, var(--red), var(--green));
+        }
+
+        /* Search Modal */
+        .modal-backdrop {
+          position: fixed; inset: 0; background: rgba(7, 11, 20, 0.45);
+          backdrop-filter: blur(8px); display: none; place-items: center; z-index: 50;
+        }
+        .modal-backdrop.open { display: grid; }
+        .modal { width: 460px; overflow: hidden; }
+        .modal input {
+          width: 100%; padding: 14px 18px; border: none; background: transparent;
+          border-bottom: 1px solid var(--border-outer);
+          color: var(--text-primary); font-size: 15px; outline: none;
+        }
+        .modal-list { max-height: 300px; overflow-y: auto; padding: 6px; }
+        .modal-item {
+          padding: 10px 14px; border-radius: 10px; display: flex;
+          justify-content: space-between; cursor: pointer; font-size: 13px;
+        }
+        .modal-item:hover { background: var(--glass-hover); }
+
+        .toast {
+          position: fixed; bottom: 52px; left: 72px;
+          background: #0f172a; color: #fff;
+          padding: 9px 15px; border-radius: 10px; font-size: 12px;
+          box-shadow: 0 10px 25px rgba(0,0,0,0.25); z-index: 60; display: none;
+        }
+        .toast.show { display: block; }
+    </style>
+</head>
+<body>
+<div class="app-shell">
+    <!-- TOP LIQUID TOOLBAR -->
+    <header class="topbar glass-panel">
+        <div class="topbar-left">
+            <div class="avatar">N</div>
+            <button class="tb-btn symbol-btn" onclick="openSearch()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                <span id="top-symbol">BTCUSDT</span>
+            </button>
+            <div class="divider"></div>
+
+            <!-- ALL 10 TIMEFRAMES -->
+            <button class="tb-btn tf-btn" data-tf="1m" onclick="setTimeframe('1m')">1m</button>
+            <button class="tb-btn tf-btn" data-tf="3m" onclick="setTimeframe('3m')">3m</button>
+            <button class="tb-btn tf-btn active" data-tf="5m" onclick="setTimeframe('5m')">5m</button>
+            <button class="tb-btn tf-btn" data-tf="15m" onclick="setTimeframe('15m')">15m</button>
+            <button class="tb-btn tf-btn" data-tf="30m" onclick="setTimeframe('30m')">30m</button>
+            <button class="tb-btn tf-btn" data-tf="1h" onclick="setTimeframe('1h')">1h</button>
+            <button class="tb-btn tf-btn" data-tf="4h" onclick="setTimeframe('4h')">4h</button>
+            <button class="tb-btn tf-btn" data-tf="1d" onclick="setTimeframe('1d')">D</button>
+            <button class="tb-btn tf-btn" data-tf="1w" onclick="setTimeframe('1w')">W</button>
+            <button class="tb-btn tf-btn" data-tf="1M" onclick="setTimeframe('1M')">M</button>
+
+            <div class="divider"></div>
+            <button class="tb-btn" onclick="toggleIndicatorsPanel()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="m19 9-5 5-4-4-3 3"/></svg>
+                Indicators
+            </button>
+            <button class="tb-btn" onclick="addPriceAlert()">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2 2"/><path d="M5 3 2 6"/><path d="m22 6-3-3"/></svg>
+                Alert
+            </button>
+            <button class="tb-btn" onclick="chart.timeScale().fitContent()">Fit</button>
+        </div>
+
+        <div class="topbar-right">
+            <span id="source-badge" style="font-size:11px; color:var(--text-secondary); margin-right:6px;">Connecting...</span>
+            <button class="tb-btn" onclick="toggleTheme()" title="Toggle Light / Dark Liquid Glass">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+            </button>
+            <button class="tb-btn" onclick="takeSnapshot()" title="Save High-DPI PNG">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+            </button>
+            <button class="tb-btn trade-btn" onclick="showToast('Paper Trading connected')">Trade</button>
+            <button class="tb-btn pro-btn" onclick="showToast('8K High-DPI Liquid Workspace')">8K Live</button>
+        </div>
+    </header>
+
+    <!-- LEFT DRAWING TOOLBAR -->
+    <aside class="leftbar glass-panel">
+        <button class="tool-btn active" data-tool="cursor" onclick="setTool('cursor')" title="Crosshair">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v18M3 12h18"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="trend" onclick="setTool('trend')" title="Trend Line">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="5" cy="19" r="2"/><circle cx="19" cy="5" r="2"/><path d="M6.5 17.5 17.5 6.5"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="hline" onclick="setTool('hline')" title="Horizontal Line">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12h18"/><circle cx="12" cy="12" r="2"/></svg>
+        </button>
+        <button class="tool-btn" data-tool="box" onclick="setTool('box')" title="FVG Zone Box">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="16" height="12" rx="2"/></svg>
+        </button>
+        <div class="tool-sep"></div>
+        <button class="tool-btn" onclick="toggleIndicator('ema')" title="EMA 20">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 15c4-8 6 8 10 0s6 8 10 0"/></svg>
+        </button>
+        <button class="tool-btn" onclick="toggleIndicator('vol')" title="Volume">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 20V10M12 20V4M18 20v-6"/></svg>
+        </button>
+        <div class="tool-sep"></div>
+        <button class="tool-btn" onclick="clearDrawings()" title="Clear Drawings">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"/></svg>
+        </button>
+    </aside>
+
+    <!-- MAIN CHART CANVAS -->
+    <main class="chart-area glass-panel">
+        <div id="chart-wrapper">
+            <div class="chart-hud">
+                <div class="hud-title-row">
+                    <span id="hud-name">Bitcoin / TetherUS · 5m · BINANCE</span>
+                    <span class="live-pill"><span class="live-dot"></span><span id="live-label">Real-time</span></span>
+                </div>
+                <div class="order-boxes">
+                    <div class="order-btn sell" onclick="placeOrder('SELL')">
+                        <span id="sell-px">--</span>
+                        <small>SELL</small>
+                    </div>
+                    <span class="spread-val">0.01</span>
+                    <div class="order-btn buy" onclick="placeOrder('BUY')">
+                        <span id="buy-px">--</span>
+                        <small>BUY</small>
+                    </div>
+                </div>
+                <div class="ohlc-legend" id="ohlc-legend">
+                    <span>O <b>--</b></span><span>H <b>--</b></span><span>L <b>--</b></span><span>C <b>--</b></span>
+                </div>
+                <div class="indicator-pills">
+                    <span class="ind-chip on" id="chip-ema" onclick="toggleIndicator('ema')">EMA 20 <b id="val-ema">--</b></span>
+                    <span class="ind-chip on" id="chip-sma" onclick="toggleIndicator('sma')">SMA 50 <b id="val-sma">--</b></span>
+                    <span class="ind-chip on" id="chip-vol" onclick="toggleIndicator('vol')">Volume <b id="val-vol">--</b></span>
+                </div>
+            </div>
+
+            <div class="floating-bar">
+                <button class="active" data-ftool="cursor" onclick="setTool('cursor')" title="Pointer">✛</button>
+                <button data-ftool="trend" onclick="setTool('trend')" title="Trend Line">╱</button>
+                <button data-ftool="hline" onclick="setTool('hline')" title="Horizontal Level">─</button>
+                <button data-ftool="box" onclick="setTool('box')" title="FVG Box">▭</button>
+                <button onclick="clearDrawings()" title="Clear">✕</button>
+            </div>
+
+            <div id="chart"></div>
+            <svg id="draw-overlay"></svg>
+        </div>
+
+        <div class="chart-bottombar">
+            <div class="range-btns">
+                <button onclick="zoomBars(24)">1D</button>
+                <button onclick="zoomBars(72)">5D</button>
+                <button onclick="zoomBars(150)">1M</button>
+                <button onclick="zoomBars(250)">3M</button>
+                <button onclick="chart.timeScale().fitContent()">ALL</button>
+            </div>
+            <div id="clock">--:--:-- UTC+5:30</div>
+        </div>
+    </main>
+
+    <!-- RIGHT WATCHLIST PANEL -->
+    <aside class="rightbar glass-panel">
+        <div class="wl-header">
+            <span>Watchlist</span>
+            <button class="tb-btn" onclick="openSearch()">+</button>
+        </div>
+        <div class="wl-cols">
+            <span>Sym</span><span>Last</span><span>Chg</span><span>Chg%</span>
+        </div>
+        <div class="wl-list" id="wl-list"></div>
+
+        <div class="details-card">
+            <div class="details-title">
+                <span id="det-sym">BTCUSDT</span>
+                <span class="details-sub">BINANCE · Spot</span>
+            </div>
+            <div class="details-sub" id="det-desc">Bitcoin / TetherUS</div>
+            <div class="details-price-row">
+                <span class="details-price" id="det-price">--</span>
+                <span class="details-sub">USD</span>
+            </div>
+            <div class="details-chg up" id="det-chg">--</div>
+            <div class="details-sub">● Real-time market stream</div>
+            <div class="range-bar-wrap">
+                <div class="range-bar-labels">
+                    <span id="det-low">--</span>
+                    <span>24h Range</span>
+                    <span id="det-high">--</span>
+                </div>
+                <div class="range-track"><div class="range-fill" id="det-fill" style="left:0%;width:50%"></div></div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- RIGHTMOST RAIL -->
+    <aside class="rightrail glass-panel">
+        <button class="tool-btn active" title="Watchlist">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>
+        </button>
+        <button class="tool-btn" onclick="addPriceAlert()" title="Alerts">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </button>
+        <button class="tool-btn" onclick="openSearch()" title="Search">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+        </button>
+    </aside>
+</div>
+
+<!-- Search Modal -->
+<div class="modal-backdrop" id="search-modal" onclick="if(event.target===this) closeSearch()">
+    <div class="modal glass-panel">
+        <input id="search-input" placeholder="Search symbol (BTCUSDT, ETHUSDT, SOLUSDT...)" oninput="renderSearch()" />
+        <div class="modal-list" id="search-results"></div>
+    </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+    const SYMBOLS = [
+      { symbol: 'BTCUSDT', name: 'Bitcoin / TetherUS', color: '#f7931a', tag: 'B' },
+      { symbol: 'ETHUSDT', name: 'Ethereum / TetherUS', color: '#627eea', tag: 'E' },
+      { symbol: 'SOLUSDT', name: 'Solana / TetherUS', color: '#00bfa5', tag: 'S' },
+      { symbol: 'BNBUSDT', name: 'BNB / TetherUS', color: '#f3ba2f', tag: 'N' },
+      { symbol: 'XRPUSDT', name: 'XRP / TetherUS', color: '#334155', tag: 'X' },
+      { symbol: 'ADAUSDT', name: 'Cardano / TetherUS', color: '#0033ad', tag: 'A' },
+      { symbol: 'DOGEUSDT', name: 'Dogecoin / TetherUS', color: '#c2a633', tag: 'D' }
+    ];
+
+    const TF_TO_UDF = { '1m':'1', '3m':'3', '5m':'5', '15m':'15', '30m':'30', '1h':'60', '4h':'240', '1d':'1D', '1w':'1W', '1M':'1M' };
+
+    let currentSymbol = 'BTCUSDT';
+    let currentTf = '5m';
+    let candles = [];
+    let liveWs = null;
+    let tickerWs = null;
+    let showEma = true, showSma = true, showVol = true;
+    let activeTool = 'cursor';
+    let drawings = [];
+    let priceLines = [];
+    let draftStart = null;
+    const tickerState = {};
+
+    const chartEl = document.getElementById('chart');
+    const chart = LightweightCharts.createChart(chartEl, {
+      layout: { background: { type: 'solid', color: 'transparent' }, textColor: '#0f172a', fontFamily: 'Inter, sans-serif' },
+      grid: { vertLines: { color: 'rgba(148,163,184,0.16)' }, horzLines: { color: 'rgba(148,163,184,0.16)' } },
+      crosshair: { mode: LightweightCharts.CrosshairMode.Normal },
+      rightPriceScale: { borderColor: 'rgba(148,163,184,0.22)' },
+      timeScale: { borderColor: 'rgba(148,163,184,0.22)', timeVisible: true, secondsVisible: false }
+    });
+
+    const candleSeries = chart.addCandlestickSeries({
+      upColor: '#089981', downColor: '#f23645',
+      borderUpColor: '#089981', borderDownColor: '#f23645',
+      wickUpColor: '#089981', wickDownColor: '#f23645'
+    });
+
+    const volumeSeries = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: '' });
+    volumeSeries.priceScale().applyOptions({ scaleMargins: { top: 0.82, bottom: 0 } });
+
+    const emaSeries = chart.addLineSeries({ color: '#2962ff', lineWidth: 1.5, priceLineVisible: false });
+    const smaSeries = chart.addLineSeries({ color: '#ff9800', lineWidth: 1.5, priceLineVisible: false });
+
+    new ResizeObserver(() => {
+      chart.applyOptions({ width: chartEl.clientWidth, height: chartEl.clientHeight });
+      redrawOverlay();
+    }).observe(chartEl);
+
+    chart.timeScale().subscribeVisibleTimeRangeChange(redrawOverlay);
+    chart.subscribeCrosshairMove(param => {
+      if (!param || !param.seriesData) return;
+      const bar = param.seriesData.get(candleSeries);
+      if (bar) updateHudValues(bar);
+    });
+
+    function toggleTheme() {
+      const isDark = document.body.classList.toggle('dark');
+      chart.applyOptions({
+        layout: { textColor: isDark ? '#f1f5f9' : '#0f172a' },
+        grid: {
+          vertLines: { color: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.16)' },
+          horzLines: { color: isDark ? 'rgba(148,163,184,0.08)' : 'rgba(148,163,184,0.16)' }
+        }
+      });
+    }
+
+    function calcMA(data, period, isEma) {
+      const out = [];
+      if (data.length < period) return out;
+      const k = 2 / (period + 1);
+      let prev = 0;
+      for (let i = 0; i < data.length; i++) {
+        if (i < period - 1) continue;
+        if (!isEma || i === period - 1) {
+          let sum = 0;
+          for (let j = i - period + 1; j <= i; j++) sum += data[j].close;
+          prev = sum / period;
+        } else {
+          prev = data[i].close * k + prev * (1 - k);
+        }
+        out.push({ time: data[i].time, value: Number(prev.toFixed(4)) });
+      }
+      return out;
+    }
+
+    function refreshIndicators() {
+      const emaData = showEma ? calcMA(candles, 20, true) : [];
+      const smaData = showSma ? calcMA(candles, 50, false) : [];
+      emaSeries.setData(emaData);
+      smaSeries.setData(smaData);
+      volumeSeries.setData(showVol ? candles.map(c => ({
+        time: c.time, value: c.volume,
+        color: c.close >= c.open ? 'rgba(8,153,129,0.28)' : 'rgba(242,54,69,0.28)'
+      })) : []);
+      document.getElementById('val-ema').textContent = emaData.length ? emaData[emaData.length - 1].value.toFixed(2) : 'OFF';
+      document.getElementById('val-sma').textContent = smaData.length ? smaData[smaData.length - 1].value.toFixed(2) : 'OFF';
+    }
+
+    function updateHudValues(bar) {
+      const cls = bar.close >= bar.open ? 'up' : 'down';
+      document.getElementById('ohlc-legend').innerHTML =
+        `<span>O <b class="${cls}">${bar.open}</b></span>` +
+        `<span>H <b class="${cls}">${bar.high}</b></span>` +
+        `<span>L <b class="${cls}">${bar.low}</b></span>` +
+        `<span>C <b class="${cls}">${bar.close}</b></span>`;
+      document.getElementById('sell-px').textContent = (bar.close - 0.5).toFixed(2);
+      document.getElementById('buy-px').textContent = (bar.close + 0.5).toFixed(2);
+      document.getElementById('val-vol').textContent = bar.volume ? Number(bar.volume).toFixed(2) : '--';
+    }
+
+    async function loadChart(symbol, tf) {
+      currentSymbol = symbol;
+      currentTf = tf;
+      const meta = SYMBOLS.find(s => s.symbol === symbol) || SYMBOLS[0];
+
+      document.getElementById('top-symbol').textContent = symbol;
+      document.getElementById('hud-name').textContent = `${meta.name} · ${tf} · BINANCE`;
+      document.getElementById('det-sym').textContent = symbol;
+      document.getElementById('det-desc').textContent = meta.name;
+      if (tickerState[symbol]) updateDetailsCard(tickerState[symbol]);
+
+      document.querySelectorAll('.tf-btn').forEach(b => b.classList.toggle('active', b.dataset.tf === tf));
+      renderWatchlist();
+
+      candles = [];
+      let sourceText = '';
+
+      try {
+        const udfRes = TF_TO_UDF[tf] || tf;
+        const gwUrl = `http://localhost:8080/api/v1/history?symbol=${symbol}&resolution=${udfRes}&from=1700000000&to=2000000000`;
+        const resp = await fetch(gwUrl, { signal: AbortSignal.timeout(1000) });
+        if (resp.ok) {
+          const json = await resp.json();
+          if (json.s === 'ok' && json.t && json.t.length > 10) {
+            candles = json.t.map((t, i) => ({
+              time: t, open: json.o[i], high: json.h[i], low: json.l[i], close: json.c[i], volume: json.v[i]
+            }));
+            sourceText = 'Gateway :8080';
+          }
+        }
+      } catch (_) {}
+
+      if (!candles.length) {
+        try {
+          const bResp = await fetch(`https://data-api.binance.vision/api/v3/klines?symbol=${symbol}&interval=${tf}&limit=300`);
+          const raw = await bResp.json();
+          candles = raw.map(k => ({
+            time: Math.floor(k[0] / 1000),
+            open: parseFloat(k[1]), high: parseFloat(k[2]),
+            low: parseFloat(k[3]), close: parseFloat(k[4]),
+            volume: parseFloat(k[5])
+          }));
+          sourceText = 'Binance Vision · 8K DPI';
+        } catch (_) {
+          sourceText = 'Offline';
+        }
+      }
+
+      candleSeries.setData(candles);
+      refreshIndicators();
+      if (candles.length) {
+        updateHudValues(candles[candles.length - 1]);
+        chart.timeScale().fitContent();
+      }
+      document.getElementById('source-badge').textContent = sourceText;
+      connectLiveStream(symbol, tf);
+    }
+
+    function connectLiveStream(symbol, tf) {
+      if (liveWs) { liveWs.close(); liveWs = null; }
+      if (symbol === 'BTCUSDT' && tf === '1m') {
+        try {
+          const ws = new WebSocket('ws://localhost:8080/ws/market');
+          let gotMessage = false;
+          ws.onopen = () => {
+            document.getElementById('live-label').textContent = 'Gateway :8080';
+            ws.send(JSON.stringify({ action: 'subscribe', symbol: 'BTCUSDT', resolution: '1' }));
+          };
+          ws.onmessage = (evt) => { gotMessage = true; applyLiveBar(JSON.parse(evt.data)); };
+          ws.onerror = () => { if (!gotMessage) connectBinanceWs(symbol, tf); };
+          liveWs = ws;
+          setTimeout(() => { if (!gotMessage && liveWs === ws && ws.readyState !== 1) connectBinanceWs(symbol, tf); }, 1800);
+          return;
+        } catch (_) {}
+      }
+      connectBinanceWs(symbol, tf);
+    }
+
+    function connectBinanceWs(symbol, tf) {
+      if (liveWs) liveWs.close();
+      const ws = new WebSocket(`wss://data-stream.binance.vision/ws/${symbol.toLowerCase()}@kline_${tf}`);
+      ws.onopen = () => { document.getElementById('live-label').textContent = 'Real-time'; };
+      ws.onmessage = (evt) => {
+        const k = JSON.parse(evt.data).k;
+        if (!k) return;
+        applyLiveBar({
+          time: Math.floor(k.t / 1000),
+          open: parseFloat(k.o), high: parseFloat(k.h),
+          low: parseFloat(k.l), close: parseFloat(k.c), volume: parseFloat(k.v)
+        });
+      };
+      liveWs = ws;
+    }
+
+    function applyLiveBar(bar) {
+      candleSeries.update(bar);
+      if (showVol) {
+        volumeSeries.update({
+          time: bar.time, value: bar.volume,
+          color: bar.close >= bar.open ? 'rgba(8,153,129,0.28)' : 'rgba(242,54,69,0.28)'
+        });
+      }
+      if (candles.length && candles[candles.length - 1].time === bar.time) candles[candles.length - 1] = bar;
+      else candles.push(bar);
+      updateHudValues(bar);
+    }
+
+    async function startWatchlistStream() {
+      try {
+        const list = encodeURIComponent(JSON.stringify(SYMBOLS.map(s => s.symbol)));
+        const res = await fetch(`https://data-api.binance.vision/api/v3/ticker/24hr?symbols=${list}`);
+        const items = await res.json();
+        items.forEach(d => {
+          tickerState[d.symbol] = {
+            last: parseFloat(d.lastPrice), chg: parseFloat(d.priceChange),
+            pct: parseFloat(d.priceChangePercent), low: parseFloat(d.lowPrice), high: parseFloat(d.highPrice)
+          };
+        });
+        renderWatchlist();
+        if (tickerState[currentSymbol]) updateDetailsCard(tickerState[currentSymbol]);
+      } catch (_) {}
+
+      const streams = SYMBOLS.map(s => `${s.symbol.toLowerCase()}@ticker`).join('/');
+      tickerWs = new WebSocket(`wss://data-stream.binance.vision/stream?streams=${streams}`);
+      tickerWs.onmessage = (evt) => {
+        const d = JSON.parse(evt.data).data;
+        if (!d) return;
+        tickerState[d.s] = {
+          last: parseFloat(d.c), chg: parseFloat(d.p), pct: parseFloat(d.P),
+          low: parseFloat(d.l), high: parseFloat(d.h)
+        };
+        renderWatchlist();
+        if (d.s === currentSymbol) updateDetailsCard(tickerState[d.s]);
+      };
+    }
+
+    function renderWatchlist() {
+      document.getElementById('wl-list').innerHTML = SYMBOLS.map(s => {
+        const st = tickerState[s.symbol];
+        const cls = st && st.chg >= 0 ? 'up' : 'down';
+        const last = st ? formatPx(st.last) : '--';
+        const chg = st ? (st.chg >= 0 ? '+' : '') + formatPx(st.chg) : '--';
+        const pct = st ? (st.pct >= 0 ? '+' : '') + st.pct.toFixed(2) + '%' : '--';
+        return `<div class="wl-row ${s.symbol === currentSymbol ? 'active' : ''}" onclick="loadChart('${s.symbol}', currentTf)">
+          <span class="wl-sym"><span class="sym-dot" style="background:${s.color}">${s.tag}</span>${s.symbol.replace('USDT','')}</span>
+          <span>${last}</span><span class="${cls}">${chg}</span><span class="${cls}">${pct}</span>
+        </div>`;
+      }).join('');
+    }
+
+    function updateDetailsCard(st) {
+      document.getElementById('det-price').textContent = formatPx(st.last);
+      const chgEl = document.getElementById('det-chg');
+      chgEl.textContent = `${st.chg >= 0 ? '+' : ''}${formatPx(st.chg)} (${st.pct >= 0 ? '+' : ''}${st.pct.toFixed(2)}%)`;
+      chgEl.className = 'details-chg ' + (st.chg >= 0 ? 'up' : 'down');
+      document.getElementById('det-low').textContent = formatPx(st.low);
+      document.getElementById('det-high').textContent = formatPx(st.high);
+      const span = Math.max(st.high - st.low, 0.0001);
+      const pos = Math.min(100, Math.max(0, ((st.last - st.low) / span) * 100));
+      document.getElementById('det-fill').style.left = '0%';
+      document.getElementById('det-fill').style.width = `${pos}%`;
+    }
+
+    function formatPx(n) {
+      if (n >= 1000) return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+      if (n >= 1) return n.toFixed(3);
+      return n.toFixed(4);
+    }
+
+    function setTimeframe(tf) { loadChart(currentSymbol, tf); }
+    function toggleIndicator(w) {
+      if (w === 'ema') { showEma = !showEma; document.getElementById('chip-ema').classList.toggle('on', showEma); }
+      if (w === 'sma') { showSma = !showSma; document.getElementById('chip-sma').classList.toggle('on', showSma); }
+      if (w === 'vol') { showVol = !showVol; document.getElementById('chip-vol').classList.toggle('on', showVol); }
+      refreshIndicators();
+    }
+    function toggleIndicatorsPanel() { toggleIndicator('ema'); toggleIndicator('sma'); }
+
+    function setTool(tool) {
+      activeTool = tool; draftStart = null;
+      document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === tool));
+      document.querySelectorAll('[data-ftool]').forEach(b => b.classList.toggle('active', b.dataset.ftool === tool));
+      document.getElementById('draw-overlay').classList.toggle('drawing-active', tool !== 'cursor');
+    }
+
+    const overlay = document.getElementById('draw-overlay');
+    overlay.addEventListener('click', (e) => {
+      if (activeTool === 'cursor') return;
+      const rect = overlay.getBoundingClientRect();
+      const price = candleSeries.coordinateToPrice(e.clientY - rect.top);
+      const time = chart.timeScale().coordinateToTime(e.clientX - rect.left);
+      if (price == null || time == null) return;
+
+      if (activeTool === 'hline') {
+        priceLines.push(candleSeries.createPriceLine({ price, color: '#2962ff', lineWidth: 1, lineStyle: 2, axisLabelVisible: true, title: 'Level' }));
+        setTool('cursor');
+        showToast(`Horizontal line at ${price.toFixed(2)}`);
+        return;
+      }
+      if (!draftStart) {
+        draftStart = { time, price };
+        showToast('Click second point to finish');
+      } else {
+        drawings.push({ type: activeTool, t1: draftStart.time, p1: draftStart.price, t2: time, p2: price });
+        draftStart = null; setTool('cursor'); redrawOverlay();
+      }
+    });
+
+    function redrawOverlay() {
+      overlay.innerHTML = drawings.map(d => {
+        const x1 = chart.timeScale().timeToCoordinate(d.t1);
+        const y1 = candleSeries.priceToCoordinate(d.p1);
+        const x2 = chart.timeScale().timeToCoordinate(d.t2);
+        const y2 = candleSeries.priceToCoordinate(d.p2);
+        if ([x1, y1, x2, y2].some(v => v === null)) return '';
+        if (d.type === 'trend') return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2962ff" stroke-width="1.8"/>`;
+        return `<rect x="${Math.min(x1,x2)}" y="${Math.min(y1,y2)}" width="${Math.abs(x2-x1)}" height="${Math.abs(y2-y1)}" fill="rgba(8,153,129,0.20)" stroke="#089981" stroke-width="1"/>`;
+      }).join('');
+    }
+
+    function clearDrawings() {
+      drawings = [];
+      priceLines.forEach(l => candleSeries.removePriceLine(l));
+      priceLines = []; redrawOverlay(); showToast('Drawings cleared');
+    }
+    function zoomBars(n) {
+      if (!candles.length) return;
+      chart.timeScale().setVisibleRange({ from: candles[Math.max(0, candles.length - n)].time, to: candles[candles.length - 1].time });
+    }
+    function addPriceAlert() {
+      if (!candles.length) return;
+      const px = candles[candles.length - 1].close;
+      priceLines.push(candleSeries.createPriceLine({ price: px, color: '#f59e0b', lineWidth: 1, lineStyle: 1, axisLabelVisible: true, title: 'Alert' }));
+      showToast(`Alert set at ${px}`);
+    }
+    function placeOrder(side) { if (candles.length) showToast(`${side} ${currentSymbol} @ ${candles[candles.length - 1].close}`); }
+    function takeSnapshot() {
+      const a = document.createElement('a');
+      a.href = chart.takeScreenshot().toDataURL();
+      a.download = `${currentSymbol}_${currentTf}.png`;
+      a.click();
+    }
+    function openSearch() {
+      document.getElementById('search-modal').classList.add('open');
+      document.getElementById('search-input').value = '';
+      document.getElementById('search-input').focus();
+      renderSearch();
+    }
+    function closeSearch() { document.getElementById('search-modal').classList.remove('open'); }
+    function renderSearch() {
+      const q = document.getElementById('search-input').value.trim().toUpperCase();
+      document.getElementById('search-results').innerHTML = SYMBOLS
+        .filter(s => s.symbol.includes(q) || s.name.toUpperCase().includes(q))
+        .map(s => `<div class="modal-item" onclick="closeSearch(); loadChart('${s.symbol}', currentTf)"><strong>${s.symbol}</strong><span style="color:var(--text-secondary)">${s.name}</span></div>`)
+        .join('');
+    }
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+      clearTimeout(t._t); t._t = setTimeout(() => t.classList.remove('show'), 2500);
+    }
+    setInterval(() => { document.getElementById('clock').textContent = new Date().toTimeString().slice(0, 8) + ' UTC+5:30'; }, 1000);
+
+    renderWatchlist();
+    startWatchlistStream();
+    loadChart('BTCUSDT', '5m');
+</script>
+</body>
+</html>

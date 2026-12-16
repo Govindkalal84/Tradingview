@@ -1,0 +1,12 @@
+server:
+  port: 8083 # 8082 is history-service, 8083 is market-streaming-service
+
+spring:
+  application:
+    name: market-streaming-service
+
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
