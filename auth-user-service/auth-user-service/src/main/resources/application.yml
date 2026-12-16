@@ -1,0 +1,70 @@
+server:
+  port: ${PORT:8081}
+
+spring:
+  application:
+    name: auth-user-service
+
+  config:
+    import: optional:file:.env[.properties],optional:file:../../.env[.properties]
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://localhost:5432/tradingview_db}
+    username: ${DB_USER:postgres}
+    password: ${DB_PASS:password}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: update
+    show-sql: false
+
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID:paste-google-client-id}
+            client-secret: ${GOOGLE_CLIENT_SECRET:paste-google-client-secret}
+            scope:
+              - openid
+              - profile
+              - email
+
+          github:
+            client-id: ${GITHUB_CLIENT_ID:paste-github-client-id}
+            client-secret: ${GITHUB_CLIENT_SECRET:paste-github-client-secret}
+            scope:
+              - read:user
+              - user:email
+
+          linkedin:
+            client-id: ${LINKEDIN_CLIENT_ID:paste-linkedin-client-id}
+            client-secret: ${LINKEDIN_CLIENT_SECRET:paste-linkedin-client-secret}
+            client-authentication-method: client_secret_post
+            authorization-grant-type: authorization_code
+            redirect-uri: "{baseUrl}/login/oauth2/code/{registrationId}"
+            scope:
+              - openid
+              - profile
+              - email
+            client-name: LinkedIn
+
+        provider:
+          linkedin:
+            authorization-uri: https://www.linkedin.com/oauth/v2/authorization
+            token-uri: https://www.linkedin.com/oauth/v2/accessToken
+            user-info-uri: https://api.linkedin.com/v2/userinfo
+            jwk-set-uri: https://www.linkedin.com/oauth/openid/jwks
+            user-name-attribute: sub
+
+app:
+  jwt:
+    secret: ${JWT_SECRET:tradingview-super-secret-256-bit-signing-key-change-me-123456}
+    expiration-ms: 86400000 # 24 hours
+  frontend-redirect-url: ${FRONTEND_REDIRECT_URL:http://localhost:5173/auth/callback}
+
+eureka:
+  client:
+    service-url:
+      defaultZone: http://localhost:8761/eureka/
