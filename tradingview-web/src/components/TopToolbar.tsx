@@ -71,8 +71,8 @@ export default function TopToolbar({
   };
 
   return (
-    <header className="tv-surface col-span-full flex h-[38px] items-center justify-between px-1.5 text-[13px] select-none">
-      <div className="flex items-center overflow-x-auto">
+    <header className="tv-surface col-span-full flex h-[38px] min-w-0 items-center justify-between px-1.5 text-[13px] select-none">
+      <div className="flex min-w-0 items-center overflow-x-auto">
         {user ? (
           <button
             onClick={onLogout}

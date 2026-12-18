@@ -581,7 +581,7 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
     }`;
 
   return (
-    <div className="flex h-full gap-[3px]">
+    <div className="flex h-full min-w-0 gap-[3px]">
       <aside className="tv-surface flex w-[52px] flex-col items-center justify-between py-1.5 select-none">
         <div className="flex flex-col items-center gap-0.5">
           <button onClick={() => setTool('cursor')} className={toolBtnCls(tool === 'cursor')} title="Crosshair">
@@ -649,7 +649,7 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
         </button>
       </aside>
 
-      <main className="tv-surface relative flex-1 overflow-hidden">
+      <main className="tv-surface relative min-w-0 flex-1 overflow-hidden">
         {/* Top-left TradingView legend + OHLC + SELL/BUY */}
         <div className="pointer-events-none absolute left-3 top-2.5 z-10 flex flex-col gap-1">
           {settings.showTitle && (
@@ -766,13 +766,13 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
         </div>
 
         {settings.currencyAndUnit !== 'Hidden' && (
-          <div className="pointer-events-none absolute right-16 top-2 z-10 rounded border border-[#e0e3eb] bg-white/90 px-2 py-0.5 text-[11px] font-medium text-[#131722] dark:border-[#2a2e39] dark:bg-[#1e222d]/90 dark:text-[#d1d4dc]">
+          <div className="pointer-events-none absolute right-20 top-2 z-10 rounded border border-[#e0e3eb] bg-white/90 px-2 py-0.5 text-[11px] font-medium text-[#131722] dark:border-[#2a2e39] dark:bg-[#1e222d]/90 dark:text-[#d1d4dc]">
             USD
           </div>
         )}
 
         {settings.scaleModes !== 'Hidden' && (
-          <div className="absolute bottom-8 right-16 z-10 flex gap-1">
+          <div className="absolute bottom-8 right-20 z-10 flex gap-1">
             <button
               onClick={() => {
                 const scaleId = settings.scalesPlacement === 'Left' ? 'left' : 'right';

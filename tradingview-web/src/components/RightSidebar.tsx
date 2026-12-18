@@ -45,7 +45,7 @@ export default function RightSidebar({
   return (
     <div className="flex h-full gap-[3px]">
       {activeTab === 'watchlist' && (
-        <div className="flex h-full w-[290px] flex-col">
+        <div className="flex h-full w-[255px] flex-col xl:w-[290px]">
           <WatchlistPanel
             symbols={symbols}
             quotes={quotes}
@@ -56,7 +56,7 @@ export default function RightSidebar({
       )}
 
       {activeTab === 'alerts' && (
-        <aside className="tv-surface flex h-full w-[290px] flex-col p-3.5">
+        <aside className="tv-surface flex h-full w-[255px] flex-col p-3.5 xl:w-[290px]">
           <div className="border-b border-[#e0e3eb] pb-2 text-[13px] font-semibold dark:border-[#2a2e39]">
             Alerts
           </div>

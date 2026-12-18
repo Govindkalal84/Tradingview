@@ -81,7 +81,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="grid h-screen grid-cols-[1fr_auto] grid-rows-[38px_1fr_38px] gap-[3px] bg-[#e0e3eb] dark:bg-[#2a2e39]">
+    <div className="grid h-screen w-screen grid-cols-[minmax(0,1fr)_auto] grid-rows-[38px_minmax(0,1fr)_38px] gap-[3px] overflow-hidden bg-[#e0e3eb] dark:bg-[#2a2e39]">
       <TopToolbar
         symbol={symbol}
         timeframe={timeframe}
