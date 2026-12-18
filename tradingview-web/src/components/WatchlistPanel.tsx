@@ -10,8 +10,9 @@ interface WatchlistPanelProps {
 }
 
 function formatPx(n: number): string {
-  if (n >= 1000) return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-  if (n >= 10) return n.toFixed(2);
+  const abs = Math.abs(n);
+  if (abs >= 1000) return n.toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  if (abs >= 10) return n.toFixed(2);
   return n.toFixed(4);
 }
 
@@ -36,7 +37,7 @@ export default function WatchlistPanel({
         <span className="text-[11px] font-normal text-[#787b86]">All markets</span>
       </div>
 
-      <div className="grid grid-cols-[1.35fr_1fr_0.8fr_0.8fr] border-b border-[#e0e3eb] px-3 py-1.5 text-[11px] text-[#787b86] dark:border-[#2a2e39]">
+      <div className="grid grid-cols-[1.15fr_1fr_0.85fr_0.8fr] gap-1 border-b border-[#e0e3eb] px-3 py-1.5 text-[11px] text-[#787b86] dark:border-[#2a2e39]">
         <span>Symbol</span>
         <span className="text-right">Last</span>
         <span className="text-right">Chg</span>
@@ -51,7 +52,7 @@ export default function WatchlistPanel({
             <button
               key={s.symbol}
               onClick={() => onSelectSymbol(s.symbol)}
-              className={`grid w-full grid-cols-[1.35fr_1fr_0.8fr_0.8fr] items-center border-b border-[#e0e3eb]/50 px-3 py-2 text-left text-xs tabular-nums transition dark:border-[#2a2e39]/60 ${
+              className={`grid w-full grid-cols-[1.15fr_1fr_0.85fr_0.8fr] gap-1 items-center border-b border-[#e0e3eb]/50 px-3 py-2 text-left text-xs tabular-nums transition dark:border-[#2a2e39]/60 ${
                 s.symbol === activeSymbol
                   ? 'bg-[#bbd9fb]/35 font-semibold dark:bg-[#2962ff]/20'
                   : 'hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]'

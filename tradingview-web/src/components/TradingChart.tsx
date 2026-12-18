@@ -284,10 +284,15 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
         } else if (d.tool === 'fib') {
           const left = Math.min(p0.x, p1.x);
           const right = Math.max(p0.x, p1.x);
-          [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1].forEach((lvl) => {
+          const dy = Math.abs(p1.y - p0.y);
+          const levels = dy < 20 ? [0, 1] : [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+          levels.forEach((lvl) => {
             const y = p0.y + (p1.y - p0.y) * lvl;
             const val = (p0.price + (p1.price - p0.price) * lvl).toFixed(2);
-            parts.push(`<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="${d.color}" stroke-width="1" stroke-dasharray="3,2" /><text x="${left + 4}" y="${y - 3}" fill="${d.color}" font-size="10">${lvl} (${val})</text>`);
+            parts.push(`<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="${d.color}" stroke-width="1" stroke-dasharray="3,2" />`);
+            if (dy >= 10 || lvl === 0) {
+              parts.push(`<text x="${left + 4}" y="${y - 3}" fill="${d.color}" font-size="10">${lvl} (${val})</text>`);
+            }
           });
         } else if (d.tool === 'long_pos' || d.tool === 'short_pos') {
           const left = Math.min(p0.x, p1.x);
@@ -868,6 +873,26 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
     } else {
       const p0 = draftPointsRef.current[0];
       draftPointsRef.current = [];
+
+      const activeSeries = getMainSeries();
+      const xA = chartRef.current?.timeScale().timeToCoordinate(p0.time);
+      const yA = activeSeries?.priceToCoordinate(p0.price);
+      const xB = chartRef.current?.timeScale().timeToCoordinate(pt.time);
+      const yB = activeSeries?.priceToCoordinate(pt.price);
+      if (
+        xA !== null &&
+        xA !== undefined &&
+        yA !== null &&
+        yA !== undefined &&
+        xB !== null &&
+        xB !== undefined &&
+        yB !== null &&
+        yB !== undefined &&
+        Math.hypot(xB - xA, yB - yA) < 6
+      ) {
+        showMsg('Drag or click two distinct points');
+        return;
+      }
 
       if (tool === 'zoom') {
         const tA = Number(p0.time);
