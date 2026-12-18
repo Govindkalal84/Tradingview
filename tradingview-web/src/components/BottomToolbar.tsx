@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Calendar, Clock } from 'lucide-react';
+import { Calendar } from 'lucide-react';
 
 export type RangePreset = '1D' | '5D' | '1M' | '3M' | '6M' | 'YTD' | '1Y' | '5Y' | 'ALL';
 
@@ -62,49 +62,48 @@ export default function BottomToolbar({
   }, [useUtc]);
 
   return (
-    <footer className="glass-panel relative col-span-full flex items-center justify-between px-3 text-xs">
-      <div className="flex items-center gap-1 overflow-x-auto">
+    <footer className="tv-surface relative col-span-full flex h-[38px] items-center justify-between px-3 text-[13px] select-none">
+      <div className="flex items-center gap-0.5 overflow-x-auto">
         {RANGE_PRESETS.map((r) => (
           <button
             key={r.value}
             onClick={() => onSelectRange(r.value)}
             title={r.title}
-            className={`rounded-md px-2 py-1 font-medium transition ${
+            className={`rounded px-2 py-1 font-medium transition ${
               activeRange === r.value
-                ? 'bg-blue-600/15 font-semibold text-blue-600'
-                : 'text-slate-600 hover:bg-slate-500/10 dark:text-slate-300'
+                ? 'bg-[#f0f3fa] font-semibold text-[#2962ff] dark:bg-[#2a2e39]'
+                : 'hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]'
             }`}
           >
             {r.label}
           </button>
         ))}
 
-        <div className="mx-1.5 h-4 w-px bg-slate-400/25" />
+        <div className="mx-2 h-4 w-px bg-[#e0e3eb] dark:bg-[#2a2e39]" />
 
         <div className="relative">
           <button
             onClick={() => setDateOpen((v) => !v)}
-            title="Go to date"
-            className="flex items-center gap-1.5 rounded-md px-2 py-1 text-slate-600 hover:bg-slate-500/10 dark:text-slate-300"
+            title="Go to"
+            className="flex items-center gap-1 rounded p-1.5 hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
           >
-            <Calendar className="h-3.5 w-3.5" />
-            <span className="hidden sm:inline">Go to</span>
+            <Calendar className="h-4 w-4" />
           </button>
 
           {dateOpen && (
-            <div className="glass-panel absolute bottom-9 left-0 z-30 flex items-center gap-2 p-2 shadow-xl">
+            <div className="tv-surface absolute bottom-9 left-0 z-30 flex items-center gap-2 rounded-md border border-[#e0e3eb] p-2 shadow-lg dark:border-[#2a2e39]">
               <input
                 type="date"
                 value={dateValue}
                 onChange={(e) => setDateValue(e.target.value)}
-                className="rounded border border-slate-400/30 bg-transparent px-2 py-1 text-xs outline-none"
+                className="rounded border border-[#e0e3eb] bg-transparent px-2 py-1 text-xs outline-none dark:border-[#2a2e39]"
               />
               <button
                 onClick={() => {
                   onGoToDate(dateValue);
                   setDateOpen(false);
                 }}
-                className="rounded bg-blue-600 px-2.5 py-1 text-xs font-semibold text-white hover:bg-blue-700"
+                className="rounded bg-[#2962ff] px-2.5 py-1 text-xs font-semibold text-white hover:bg-[#1e53e5]"
               >
                 Go
               </button>
@@ -113,44 +112,43 @@ export default function BottomToolbar({
         </div>
       </div>
 
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center gap-1.5 text-[13px]">
         <button
           onClick={() => setUseUtc((v) => !v)}
           title="Switch UTC / Local clock"
-          className="flex items-center gap-1 rounded-md px-2 py-1 font-medium tabular-nums text-slate-600 hover:bg-slate-500/10 dark:text-slate-300"
+          className="rounded px-2 py-1 font-medium tabular-nums hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
         >
-          <Clock className="h-3.5 w-3.5" />
-          <span>{clockText}</span>
+          {clockText}
         </button>
 
         <button
           onClick={onToggleEth}
           title="Electronic trading hours"
-          className={`rounded-md px-2 py-1 font-semibold transition ${
+          className={`rounded px-2 py-1 font-medium transition ${
             ethEnabled
-              ? 'bg-blue-600/15 text-blue-600'
-              : 'text-slate-500 hover:bg-slate-500/10'
-          }`}
+              ? 'text-[#131722] dark:text-[#d1d4dc]'
+              : 'text-[#787b86]'
+          } hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]`}
         >
           ETH
         </button>
 
-        <div className="mx-1 h-4 w-px bg-slate-400/25" />
+        <div className="mx-1 h-4 w-px bg-[#e0e3eb] dark:bg-[#2a2e39]" />
 
         <button
           onClick={onAutoScale}
           title="Auto (fits data to screen)"
-          className="rounded-md px-2 py-1 font-semibold text-slate-600 hover:bg-slate-500/10 dark:text-slate-300"
+          className="rounded px-2 py-1 font-semibold hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
         >
           A
         </button>
         <button
           onClick={onToggleLogScale}
-          title="Toggle logarithmic scale"
-          className={`rounded-md px-2 py-1 font-semibold transition ${
+          title="Logarithmic"
+          className={`rounded px-2 py-1 font-semibold transition ${
             logScale
-              ? 'bg-blue-600/15 text-blue-600'
-              : 'text-slate-600 hover:bg-slate-500/10 dark:text-slate-300'
+              ? 'bg-[#2962ff]/15 text-[#2962ff]'
+              : 'hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]'
           }`}
         >
           L

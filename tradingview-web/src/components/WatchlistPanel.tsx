@@ -30,19 +30,20 @@ export default function WatchlistPanel({
     : 50;
 
   return (
-    <aside className="glass-panel flex flex-col overflow-hidden">
-      <div className="flex items-center justify-between border-b border-slate-400/20 px-3.5 py-2.5 text-xs font-bold">
-        <span>Watchlist (Crypto · Gold · Forex · Stocks)</span>
+    <aside className="tv-surface flex h-full flex-col overflow-hidden select-none">
+      <div className="flex items-center justify-between border-b border-[#e0e3eb] px-3 py-2 text-[13px] font-semibold dark:border-[#2a2e39]">
+        <span>Watchlist</span>
+        <span className="text-[11px] font-normal text-[#787b86]">All markets</span>
       </div>
 
-      <div className="grid grid-cols-[1.3fr_1fr_0.8fr_0.8fr] border-b border-slate-400/20 px-3.5 py-1.5 text-[11px] text-slate-500">
-        <span>Sym</span>
+      <div className="grid grid-cols-[1.35fr_1fr_0.8fr_0.8fr] border-b border-[#e0e3eb] px-3 py-1.5 text-[11px] text-[#787b86] dark:border-[#2a2e39]">
+        <span>Symbol</span>
         <span className="text-right">Last</span>
         <span className="text-right">Chg</span>
         <span className="text-right">Chg%</span>
       </div>
 
-      <div className="flex-1 overflow-y-auto p-1.5">
+      <div className="flex-1 overflow-y-auto">
         {symbols.map((s) => {
           const q = quotes[s.symbol];
           const up = (q?.change ?? 0) >= 0;
@@ -50,24 +51,26 @@ export default function WatchlistPanel({
             <button
               key={s.symbol}
               onClick={() => onSelectSymbol(s.symbol)}
-              className={`mb-0.5 grid w-full grid-cols-[1.3fr_1fr_0.8fr_0.8fr] items-center rounded-xl px-2.5 py-2 text-left text-xs tabular-nums transition ${
-                s.symbol === activeSymbol ? 'bg-blue-600/15 font-semibold' : 'hover:bg-slate-500/10'
+              className={`grid w-full grid-cols-[1.35fr_1fr_0.8fr_0.8fr] items-center border-b border-[#e0e3eb]/50 px-3 py-2 text-left text-xs tabular-nums transition dark:border-[#2a2e39]/60 ${
+                s.symbol === activeSymbol
+                  ? 'bg-[#bbd9fb]/35 font-semibold dark:bg-[#2962ff]/20'
+                  : 'hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]'
               }`}
             >
               <span className="flex items-center gap-2 font-semibold">
                 <span
-                  className="grid h-4 w-4 place-items-center rounded-full text-[9px] font-bold text-white"
+                  className="grid h-4 w-4 shrink-0 place-items-center rounded-full text-[9px] font-bold text-white"
                   style={{ backgroundColor: s.color }}
                 >
                   {s.tag}
                 </span>
-                <span>{s.symbol.replace('USDT', '')}</span>
+                <span className="truncate">{s.symbol.replace('USDT', '')}</span>
               </span>
               <span className="text-right">{q ? formatPx(q.last) : '--'}</span>
-              <span className={`text-right ${up ? 'text-emerald-600' : 'text-rose-500'}`}>
+              <span className={`text-right ${up ? 'text-[#089981]' : 'text-[#f23645]'}`}>
                 {q ? `${up ? '+' : ''}${formatPx(q.change)}` : '--'}
               </span>
-              <span className={`text-right ${up ? 'text-emerald-600' : 'text-rose-500'}`}>
+              <span className={`text-right ${up ? 'text-[#089981]' : 'text-[#f23645]'}`}>
                 {q ? `${up ? '+' : ''}${q.changePct.toFixed(2)}%` : '--'}
               </span>
             </button>
@@ -75,32 +78,32 @@ export default function WatchlistPanel({
         })}
       </div>
 
-      <div className="border-t border-slate-400/20 p-3.5">
+      <div className="border-t border-[#e0e3eb] p-3 dark:border-[#2a2e39]">
         <div className="flex items-center justify-between text-sm font-bold">
           <span>{activeMeta.symbol}</span>
-          <span className="text-[11px] font-normal text-slate-500">{activeMeta.exchange}</span>
+          <span className="text-[11px] font-normal text-[#787b86]">{activeMeta.exchange}</span>
         </div>
-        <div className="text-[11px] text-slate-500">{activeMeta.name}</div>
+        <div className="text-[11px] text-[#787b86]">{activeMeta.name}</div>
         <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
           <span className="text-2xl font-bold">
             {activeQuote ? formatPx(activeQuote.last) : '--'}
           </span>
-          <span className="text-xs text-slate-500">USD</span>
+          <span className="text-xs text-[#787b86]">USD</span>
         </div>
-        <div className={`text-xs font-semibold tabular-nums ${(activeQuote?.change ?? 0) >= 0 ? 'text-emerald-600' : 'text-rose-500'}`}>
+        <div className={`text-xs font-semibold tabular-nums ${(activeQuote?.change ?? 0) >= 0 ? 'text-[#089981]' : 'text-[#f23645]'}`}>
           {activeQuote
             ? `${activeQuote.change >= 0 ? '+' : ''}${formatPx(activeQuote.change)} (${activeQuote.changePct.toFixed(2)}%)`
             : '--'}
         </div>
-        <div className="mt-2.5 text-[11px] text-slate-500 tabular-nums">
+        <div className="mt-2.5 text-[11px] text-[#787b86] tabular-nums">
           <div className="mb-1 flex justify-between">
             <span>{activeQuote ? formatPx(activeQuote.low24h) : '--'}</span>
-            <span>Day Range</span>
+            <span>Day&apos;s Range</span>
             <span>{activeQuote ? formatPx(activeQuote.high24h) : '--'}</span>
           </div>
-          <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-400/20">
+          <div className="h-1 w-full overflow-hidden rounded-full bg-[#e0e3eb] dark:bg-[#2a2e39]">
             <div
-              className="h-full rounded-full bg-gradient-to-r from-rose-500 to-emerald-500"
+              className="h-full rounded-full bg-gradient-to-r from-[#f23645] to-[#089981]"
               style={{ width: `${pctPos}%` }}
             />
           </div>

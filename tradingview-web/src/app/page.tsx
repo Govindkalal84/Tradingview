@@ -81,7 +81,7 @@ export default function HomePage() {
   };
 
   return (
-    <div className="grid h-screen grid-cols-[1fr_auto] grid-rows-[48px_1fr_38px] gap-2 p-2">
+    <div className="grid h-screen grid-cols-[1fr_auto] grid-rows-[38px_1fr_38px] gap-[3px] bg-[#e0e3eb] dark:bg-[#2a2e39]">
       <TopToolbar
         symbol={symbol}
         timeframe={timeframe}
@@ -154,18 +154,18 @@ export default function HomePage() {
 
       {searchOpen && (
         <div
-          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45 backdrop-blur-sm"
+          className="fixed inset-0 z-50 grid place-items-center bg-slate-950/45"
           onClick={() => setSearchOpen(false)}
         >
-          <div className="glass-panel w-[420px] overflow-hidden shadow-2xl" onClick={(e) => e.stopPropagation()}>
+          <div className="tv-surface w-[480px] max-w-[94vw] overflow-hidden rounded-lg border border-[#e0e3eb] shadow-2xl dark:border-[#2a2e39]" onClick={(e) => e.stopPropagation()}>
             <input
               autoFocus
               value={query}
               onChange={(e) => setQuery(e.target.value)}
-              placeholder="Search BTCUSDT, XAUUSD, EURUSD, AAPL..."
-              className="w-full border-b border-slate-400/20 bg-transparent px-4 py-3 text-sm outline-none"
+              placeholder="Symbol search (BTCUSDT, XAUUSD, EURUSD, AAPL...)"
+              className="w-full border-b border-[#e0e3eb] bg-transparent px-4 py-3 text-sm outline-none dark:border-[#2a2e39]"
             />
-            <div className="max-h-72 overflow-y-auto p-2">
+            <div className="max-h-72 overflow-y-auto p-1.5">
               {WATCHLIST_SYMBOLS.filter(
                 (s) =>
                   s.symbol.includes(query.toUpperCase()) ||
@@ -177,10 +177,10 @@ export default function HomePage() {
                     setSymbol(s.symbol);
                     setSearchOpen(false);
                   }}
-                  className="flex w-full items-center justify-between rounded-xl px-3 py-2 text-left text-xs hover:bg-slate-500/10"
+                  className="flex w-full items-center justify-between rounded px-3 py-2 text-left text-xs hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
                 >
                   <span className="font-bold">{s.symbol}</span>
-                  <span className="text-slate-500">{`${s.name} \u00B7 ${s.exchange}`}</span>
+                  <span className="text-[#787b86]">{`${s.name} \u00B7 ${s.exchange}`}</span>
                 </button>
               ))}
             </div>

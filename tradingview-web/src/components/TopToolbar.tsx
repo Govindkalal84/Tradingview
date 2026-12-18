@@ -1,6 +1,23 @@
 'use client';
 
-import { Bell, Camera, LogOut, Moon, Search, Settings, Sun, TrendingUp } from 'lucide-react';
+import {
+  AlarmClock,
+  Camera,
+  CandlestickChart,
+  CheckCircle2,
+  FolderOpen,
+  Maximize2,
+  Moon,
+  PlusCircle,
+  Redo2,
+  Rewind,
+  Search,
+  Settings,
+  SlidersHorizontal,
+  Sun,
+  TrendingUp,
+  Undo2,
+} from 'lucide-react';
 import { TIMEFRAMES } from '@/services/symbolsCatalog';
 import type { AuthUser, Timeframe } from '@/types/market';
 
@@ -20,6 +37,11 @@ interface TopToolbarProps {
   onLogout: () => void;
   onSnapshot: () => void;
   onOpenSettings: () => void;
+  onTriggerToast?: (msg: string) => void;
+}
+
+function Divider() {
+  return <div className="mx-1 h-5 w-px shrink-0 bg-[#e0e3eb] dark:bg-[#2a2e39]" />;
 }
 
 export default function TopToolbar({
@@ -38,92 +60,193 @@ export default function TopToolbar({
   onLogout,
   onSnapshot,
   onOpenSettings,
+  onTriggerToast,
 }: TopToolbarProps) {
+  const handleFullscreen = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen?.().catch(() => {});
+    } else {
+      document.exitFullscreen?.().catch(() => {});
+    }
+  };
+
   return (
-    <header className="glass-panel col-span-full flex items-center justify-between px-3">
-      <div className="flex items-center gap-1 overflow-x-auto">
+    <header className="tv-surface col-span-full flex h-[38px] items-center justify-between px-1.5 text-[13px] select-none">
+      <div className="flex items-center overflow-x-auto">
         {user ? (
-          <div className="mr-1 flex items-center gap-2 rounded-full bg-emerald-500/15 px-2.5 py-1 text-xs font-semibold text-emerald-600">
-            {user.avatarUrl ? (
-              <img src={user.avatarUrl} alt={user.name} className="h-5 w-5 rounded-full" />
-            ) : (
-              <span className="grid h-5 w-5 place-items-center rounded-full bg-emerald-600 text-[10px] text-white">
-                {user.name.charAt(0).toUpperCase()}
-              </span>
-            )}
-            <span className="max-w-[90px] truncate">{user.name}</span>
-            <button onClick={onLogout} title="Sign Out" className="hover:text-rose-500">
-              <LogOut className="h-3.5 w-3.5" />
-            </button>
-          </div>
+          <button
+            onClick={onLogout}
+            title={`Signed in as ${user.name} (click to sign out)`}
+            className="mr-1.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#b45309] text-xs font-bold text-white"
+          >
+            {user.name.charAt(0).toUpperCase()}
+          </button>
         ) : (
           <button
             onClick={onOpenLogin}
-            className="mr-1 rounded-full bg-blue-600 px-3 py-1 text-xs font-semibold text-white shadow-sm hover:bg-blue-700"
+            title="Sign in"
+            className="mr-1.5 rounded-full bg-[#131722] px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-[#2a2e39] dark:bg-[#2962ff]"
           >
-            Sign In
+            Sign in
           </button>
         )}
 
         <button
           onClick={onOpenSearch}
-          className="flex items-center gap-1.5 rounded-lg px-2.5 py-1 text-sm font-bold hover:bg-slate-500/10"
+          title="Symbol search"
+          className="flex items-center gap-1.5 rounded px-2 py-1 font-bold tracking-tight hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
         >
-          <Search className="h-3.5 w-3.5" />
+          <Search className="h-3.5 w-3.5 text-[#787b86]" />
           <span>{symbol}</span>
         </button>
 
-        <div className="mx-1.5 h-5 w-px bg-slate-400/25" />
+        <button
+          onClick={onOpenSearch}
+          title="Compare or Add Symbol"
+          className="rounded p-1.5 text-[#787b86] hover:bg-[#f0f3fa] hover:text-[#131722] dark:hover:bg-[#2a2e39] dark:hover:text-[#d1d4dc]"
+        >
+          <PlusCircle className="h-4 w-4" />
+        </button>
 
-        {TIMEFRAMES.map((tf) => (
-          <button
-            key={tf.value}
-            onClick={() => onSelectTimeframe(tf.value)}
-            className={`rounded-lg px-2 py-1 text-xs font-medium transition ${
-              timeframe === tf.value
-                ? 'bg-blue-600/15 font-semibold text-blue-600'
-                : 'hover:bg-slate-500/10'
-            }`}
-          >
-            {tf.label}
-          </button>
-        ))}
+        <Divider />
 
-        <div className="mx-1.5 h-5 w-px bg-slate-400/25" />
+        <div className="flex items-center gap-0.5">
+          {TIMEFRAMES.map((tf) => (
+            <button
+              key={tf.value}
+              onClick={() => onSelectTimeframe(tf.value)}
+              className={`rounded px-2 py-1 text-[13px] transition ${
+                timeframe === tf.value
+                  ? 'bg-[#f0f3fa] font-semibold text-[#131722] dark:bg-[#2a2e39] dark:text-white'
+                  : 'text-[#131722] hover:bg-[#f0f3fa] dark:text-[#d1d4dc] dark:hover:bg-[#2a2e39]'
+              }`}
+            >
+              {tf.label}
+            </button>
+          ))}
+        </div>
+
+        <Divider />
 
         <button
           onClick={onToggleChartType}
-          className="flex items-center gap-1 rounded-lg px-2 py-1 text-xs font-medium hover:bg-slate-500/10"
+          title="Chart style"
+          className="flex items-center gap-1 rounded px-2 py-1 hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
         >
-          <TrendingUp className="h-3.5 w-3.5" />
-          <span>{chartType === 'candle' ? 'Candles' : 'Line'}</span>
+          {chartType === 'candle' ? (
+            <CandlestickChart className="h-4 w-4" />
+          ) : (
+            <TrendingUp className="h-4 w-4" />
+          )}
+        </button>
+
+        <button
+          onClick={() => onTriggerToast?.('Indicators: EMA 20 & Volume active')}
+          title="Indicators, metrics, and strategies"
+          className="flex items-center gap-1 rounded px-2 py-1 text-[13px] hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
+          <SlidersHorizontal className="h-4 w-4" />
+          <span className="hidden lg:inline">Indicators</span>
+        </button>
+
+        <Divider />
+
+        <button
+          onClick={() => onTriggerToast?.('Price alert shortcut')}
+          title="Create alert"
+          className="rounded p-1.5 hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
+          <AlarmClock className="h-4 w-4" />
         </button>
 
         <button
           onClick={onFitChart}
-          className="rounded-lg px-2 py-1 text-xs font-medium hover:bg-slate-500/10"
+          title="Reset chart view"
+          className="rounded p-1.5 hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
         >
-          Fit
+          <Rewind className="h-4 w-4" />
+        </button>
+
+        <Divider />
+
+        <button
+          onClick={() => onTriggerToast?.('Undo')}
+          title="Undo"
+          className="rounded p-1.5 text-[#787b86] hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
+          <Undo2 className="h-4 w-4" />
+        </button>
+        <button
+          onClick={() => onTriggerToast?.('Redo')}
+          title="Redo"
+          className="rounded p-1.5 text-[#787b86] hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
+          <Redo2 className="h-4 w-4" />
         </button>
       </div>
 
-      <div className="flex items-center gap-1.5">
-        <span className="hidden text-[11px] text-slate-500 md:inline">{sourceLabel}</span>
-        <button onClick={onOpenSettings} className="rounded-lg p-1.5 hover:bg-slate-500/10" title="Chart Settings">
+      <div className="flex items-center gap-0.5">
+        <span className="mr-2 hidden items-center gap-1 text-[11px] text-[#787b86] xl:inline-flex">
+          <CheckCircle2 className="h-3.5 w-3.5 text-[#089981]" />
+          <span>{sourceLabel}</span>
+        </span>
+
+        <button
+          onClick={() => onTriggerToast?.('Layout saved locally')}
+          title="Manage layouts"
+          className="hidden items-center gap-1 rounded px-2 py-1 text-[13px] font-medium hover:bg-[#f0f3fa] sm:flex dark:hover:bg-[#2a2e39]"
+        >
+          <FolderOpen className="h-4 w-4 text-[#787b86]" />
+          <span>Unnamed</span>
+        </button>
+
+        <Divider />
+
+        <button
+          onClick={onOpenSearch}
+          title="Quick search"
+          className="rounded p-1.5 hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
+          <Search className="h-4 w-4" />
+        </button>
+
+        <button
+          onClick={onOpenSettings}
+          title="Chart settings"
+          className="rounded p-1.5 hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
           <Settings className="h-4 w-4" />
         </button>
-        <button onClick={onToggleTheme} className="rounded-lg p-1.5 hover:bg-slate-500/10" title="Toggle Theme">
-          {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+
+        <button
+          onClick={handleFullscreen}
+          title="Fullscreen mode"
+          className="rounded p-1.5 hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
+          <Maximize2 className="h-4 w-4" />
         </button>
-        <button onClick={onSnapshot} className="rounded-lg p-1.5 hover:bg-slate-500/10" title="Save PNG">
+
+        <button
+          onClick={onSnapshot}
+          title="Take a snapshot"
+          className="rounded p-1.5 hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
           <Camera className="h-4 w-4" />
         </button>
+
+        <button
+          onClick={onToggleTheme}
+          title="Toggle color theme"
+          className="rounded p-1.5 hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
+          {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+        </button>
+
         <button
           onClick={onOpenLogin}
-          className="flex items-center gap-1 rounded-lg bg-gradient-to-r from-blue-600 to-indigo-600 px-3 py-1 text-xs font-semibold text-white shadow-sm"
+          className="ml-1.5 rounded-full bg-[#131722] px-3.5 py-1 text-xs font-semibold text-white hover:bg-[#2a2e39] dark:bg-[#2962ff] dark:hover:bg-[#1e53e5]"
         >
-          <Bell className="h-3.5 w-3.5" />
-          <span>Pro</span>
+          Upgrade
         </button>
       </div>
     </header>

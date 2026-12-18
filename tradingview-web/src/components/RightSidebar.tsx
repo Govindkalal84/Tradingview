@@ -1,6 +1,15 @@
 'use client';
 
-import { Bell, Layers, List, TrendingUp } from 'lucide-react';
+import {
+  AlarmClock,
+  Calendar,
+  HelpCircle,
+  Layers,
+  List,
+  MessageSquare,
+  Sparkles,
+  TrendingUp,
+} from 'lucide-react';
 import WatchlistPanel from '@/components/WatchlistPanel';
 import type { RightPanelTab } from '@/services/storageService';
 import type { SymbolItem, TickerQuote } from '@/types/market';
@@ -15,10 +24,10 @@ interface RightSidebarProps {
 }
 
 const RAIL_ITEMS: { id: Exclude<RightPanelTab, null>; label: string; icon: React.ReactNode }[] = [
-  { id: 'watchlist', label: 'Watchlist, details & news', icon: <List className="h-4 w-4" /> },
-  { id: 'alerts', label: 'Alerts', icon: <Bell className="h-4 w-4" /> },
-  { id: 'objects', label: 'Object tree & data window', icon: <Layers className="h-4 w-4" /> },
-  { id: 'trading', label: 'Paper trading', icon: <TrendingUp className="h-4 w-4" /> },
+  { id: 'watchlist', label: 'Watchlist, details, and news', icon: <List className="h-[18px] w-[18px]" /> },
+  { id: 'alerts', label: 'Alerts', icon: <AlarmClock className="h-[18px] w-[18px]" /> },
+  { id: 'objects', label: 'Object tree and data window', icon: <Layers className="h-[18px] w-[18px]" /> },
+  { id: 'trading', label: 'Paper trading', icon: <TrendingUp className="h-[18px] w-[18px]" /> },
 ];
 
 export default function RightSidebar({
@@ -34,9 +43,9 @@ export default function RightSidebar({
   };
 
   return (
-    <div className="flex h-full gap-2">
+    <div className="flex h-full gap-[3px]">
       {activeTab === 'watchlist' && (
-        <div className="flex h-full w-[300px] flex-col [&>aside]:flex-1">
+        <div className="flex h-full w-[290px] flex-col">
           <WatchlistPanel
             symbols={symbols}
             quotes={quotes}
@@ -47,50 +56,89 @@ export default function RightSidebar({
       )}
 
       {activeTab === 'alerts' && (
-        <aside className="glass-panel flex h-full w-[300px] flex-col p-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Alerts</h3>
-          <p className="mt-3 text-xs text-slate-500">
-            Price alerts panel will be wired in Phase 4 (create alerts, sound notifications, and chart alert lines).
+        <aside className="tv-surface flex h-full w-[290px] flex-col p-3.5">
+          <div className="border-b border-[#e0e3eb] pb-2 text-[13px] font-semibold dark:border-[#2a2e39]">
+            Alerts
+          </div>
+          <p className="mt-3 text-xs text-[#787b86]">
+            Price alerts and chart alert lines can be managed here.
           </p>
         </aside>
       )}
 
       {activeTab === 'objects' && (
-        <aside className="glass-panel flex h-full w-[300px] flex-col p-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Object Tree</h3>
-          <p className="mt-3 text-xs text-slate-500">
-            Active drawings and indicators tree will be wired in Phases 2 &amp; 3.
+        <aside className="tv-surface flex h-full w-[290px] flex-col p-3.5">
+          <div className="border-b border-[#e0e3eb] pb-2 text-[13px] font-semibold dark:border-[#2a2e39]">
+            Object Tree
+          </div>
+          <p className="mt-3 text-xs text-[#787b86]">
+            Active chart drawings and indicators will appear here.
           </p>
         </aside>
       )}
 
       {activeTab === 'trading' && (
-        <aside className="glass-panel flex h-full w-[300px] flex-col p-4">
-          <h3 className="text-xs font-bold uppercase tracking-wider text-slate-500">Paper Trading</h3>
-          <p className="mt-3 text-xs text-slate-500">
-            Simulated orders, open positions, and P&amp;L panel will be wired in Phase 4.
+        <aside className="tv-surface flex h-full w-[290px] flex-col p-3.5">
+          <div className="border-b border-[#e0e3eb] pb-2 text-[13px] font-semibold dark:border-[#2a2e39]">
+            Paper Trading
+          </div>
+          <p className="mt-3 text-xs text-[#787b86]">
+            Simulated order execution and open positions will appear here.
           </p>
         </aside>
       )}
 
-      <nav className="glass-panel flex w-11 flex-col items-center gap-1.5 py-2.5">
-        {RAIL_ITEMS.map((item) => {
-          const active = activeTab === item.id;
-          return (
-            <button
-              key={item.id}
-              onClick={() => toggleTab(item.id)}
-              title={item.label}
-              className={`rounded-lg p-2 transition ${
-                active
-                  ? 'bg-blue-600/15 text-blue-600'
-                  : 'text-slate-500 hover:bg-slate-500/10'
-              }`}
-            >
-              {item.icon}
-            </button>
-          );
-        })}
+      <nav className="tv-surface flex w-[45px] flex-col items-center justify-between py-2 select-none">
+        <div className="flex flex-col items-center gap-1">
+          {RAIL_ITEMS.map((item) => {
+            const active = activeTab === item.id;
+            return (
+              <button
+                key={item.id}
+                onClick={() => toggleTab(item.id)}
+                title={item.label}
+                className={`grid h-9 w-9 place-items-center rounded-md transition ${
+                  active
+                    ? 'bg-[#f0f3fa] text-[#2962ff] dark:bg-[#2a2e39]'
+                    : 'text-[#131722] hover:bg-[#f0f3fa] dark:text-[#d1d4dc] dark:hover:bg-[#2a2e39]'
+                }`}
+              >
+                {item.icon}
+              </button>
+            );
+          })}
+
+          <div className="my-1.5 h-px w-6 bg-[#e0e3eb] dark:bg-[#2a2e39]" />
+
+          <button
+            onClick={() => toggleTab('objects')}
+            title="AI Copilot"
+            className="grid h-9 w-9 place-items-center rounded-md text-[#131722] hover:bg-[#f0f3fa] dark:text-[#d1d4dc] dark:hover:bg-[#2a2e39]"
+          >
+            <Sparkles className="h-[18px] w-[18px]" />
+          </button>
+          <button
+            onClick={() => toggleTab('alerts')}
+            title="Economic Calendar"
+            className="grid h-9 w-9 place-items-center rounded-md text-[#131722] hover:bg-[#f0f3fa] dark:text-[#d1d4dc] dark:hover:bg-[#2a2e39]"
+          >
+            <Calendar className="h-[18px] w-[18px]" />
+          </button>
+          <button
+            onClick={() => toggleTab('watchlist')}
+            title="Chats"
+            className="grid h-9 w-9 place-items-center rounded-md text-[#131722] hover:bg-[#f0f3fa] dark:text-[#d1d4dc] dark:hover:bg-[#2a2e39]"
+          >
+            <MessageSquare className="h-[18px] w-[18px]" />
+          </button>
+        </div>
+
+        <button
+          title="Help"
+          className="grid h-9 w-9 place-items-center rounded-md text-[#787b86] hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]"
+        >
+          <HelpCircle className="h-[18px] w-[18px]" />
+        </button>
       </nav>
     </div>
   );

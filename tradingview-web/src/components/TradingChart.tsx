@@ -12,7 +12,24 @@ import {
   type Time,
   type UTCTimestamp,
 } from 'lightweight-charts';
-import { BarChart2, Crosshair, Minus, Square, Trash2, TrendingUp } from 'lucide-react';
+import {
+  AlignJustify,
+  BarChart2,
+  Brush,
+  Crosshair,
+  Eye,
+  EyeOff,
+  GripVertical,
+  Lock,
+  Magnet,
+  Minus,
+  Ruler,
+  Square,
+  Trash2,
+  TrendingUp,
+  Type,
+  ZoomIn,
+} from 'lucide-react';
 import type { RangePreset } from '@/components/BottomToolbar';
 import { fetchHistoricalCandles } from '@/services/historyApi';
 import { subscribeLiveCandle } from '@/services/marketWebSocket';
@@ -38,9 +55,9 @@ interface TradingChartProps {
   onToggleLogScale?: () => void;
 }
 
-type ToolMode = 'cursor' | 'trend' | 'hline' | 'box';
+type ToolMode = 'cursor' | 'trend' | 'hline' | 'box' | 'fib' | 'measure';
 interface DrawingShape {
-  type: 'trend' | 'box';
+  type: 'trend' | 'box' | 'fib' | 'measure';
   t1: Time;
   p1: number;
   t2: Time;
@@ -67,6 +84,10 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
   const [tool, setTool] = useState<ToolMode>('cursor');
   const [showEma, setShowEma] = useState(true);
   const [showVol, setShowVol] = useState(true);
+  const [magnetOn, setMagnetOn] = useState(false);
+  const [stayInDrawing, setStayInDrawing] = useState(false);
+  const [lockedOn, setLockedOn] = useState(false);
+  const [hideDrawings, setHideDrawings] = useState(false);
   const [liveBadge, setLiveBadge] = useState('Real-time');
   const [hudBar, setHudBar] = useState<Candle | null>(null);
   const [countdown, setCountdown] = useState('--:--');
@@ -159,6 +180,10 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
     const chart = chartRef.current;
     const activeSeries = candleRef.current ?? lineRef.current;
     if (!svg || !chart || !activeSeries) return;
+    if (hideDrawings) {
+      svg.innerHTML = '';
+      return;
+    }
 
     svg.innerHTML = drawingsRef.current
       .map((d) => {
@@ -170,7 +195,31 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
         if (d.type === 'trend') {
           return `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#2962ff" stroke-width="1.8" />`;
         }
-        return `<rect x="${Math.min(x1, x2)}" y="${Math.min(y1, y2)}" width="${Math.abs(x2 - x1)}" height="${Math.abs(y2 - y1)}" fill="rgba(8,153,129,0.2)" stroke="#089981" stroke-width="1" />`;
+        if (d.type === 'fib') {
+          const left = Math.min(x1, x2);
+          const right = Math.max(x1, x2);
+          const levels = [0, 0.236, 0.382, 0.5, 0.618, 0.786, 1];
+          return levels
+            .map((lvl) => {
+              const y = y1 + (y2 - y1) * lvl;
+              const priceVal = (d.p1 + (d.p2 - d.p1) * lvl).toFixed(2);
+              return `<line x1="${left}" y1="${y}" x2="${right}" y2="${y}" stroke="#2962ff" stroke-width="1" stroke-dasharray="3,2" /><text x="${left + 4}" y="${y - 3}" fill="#2962ff" font-size="10">${lvl} (${priceVal})</text>`;
+            })
+            .join('');
+        }
+        if (d.type === 'measure') {
+          const pct = d.p1 ? (((d.p2 - d.p1) / d.p1) * 100).toFixed(2) : '0.00';
+          const diff = (d.p2 - d.p1).toFixed(2);
+          const up = d.p2 >= d.p1;
+          const col = up ? '#2962ff' : '#f23645';
+          const fill = up ? 'rgba(41,98,255,0.12)' : 'rgba(242,54,69,0.12)';
+          const rx = Math.min(x1, x2);
+          const ry = Math.min(y1, y2);
+          const rw = Math.abs(x2 - x1);
+          const rh = Math.abs(y2 - y1);
+          return `<rect x="${rx}" y="${ry}" width="${rw}" height="${rh}" fill="${fill}" stroke="${col}" stroke-width="1" /><text x="${rx + 6}" y="${ry + 14}" fill="${col}" font-size="11" font-weight="600">${diff} (${pct}%)</text>`;
+        }
+        return `<rect x="${Math.min(x1, x2)}" y="${Math.min(y1, y2)}" width="${Math.abs(x2 - x1)}" height="${Math.abs(y2 - y1)}" fill="rgba(8,153,129,0.18)" stroke="#089981" stroke-width="1" />`;
       })
       .join('');
   };
@@ -248,23 +297,23 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
   useEffect(() => {
     if (!containerRef.current) return;
     const chart = createChart(containerRef.current, {
-      layout: { background: { color: 'transparent' }, textColor: dark ? '#f1f5f9' : '#0f172a' },
+      layout: { background: { color: dark ? '#131722' : '#ffffff' }, textColor: dark ? '#d1d4dc' : '#131722' },
       grid: {
-        vertLines: { color: 'rgba(148,163,184,0.14)' },
-        horzLines: { color: 'rgba(148,163,184,0.14)' },
+        vertLines: { visible: false, color: dark ? '#2a2e39' : '#e0e3eb' },
+        horzLines: { visible: false, color: dark ? '#2a2e39' : '#e0e3eb' },
       },
       crosshair: { mode: CrosshairMode.Normal },
-      timeScale: { borderColor: 'rgba(148,163,184,0.2)', timeVisible: true },
-      rightPriceScale: { borderColor: 'rgba(148,163,184,0.2)' },
+      timeScale: { borderColor: dark ? '#2a2e39' : '#e0e3eb', timeVisible: true },
+      rightPriceScale: { borderColor: dark ? '#2a2e39' : '#e0e3eb' },
     });
 
     const candles = chart.addCandlestickSeries({
       upColor: '#089981',
       downColor: '#f23645',
-      borderUpColor: '#089981',
-      borderDownColor: '#f23645',
-      wickUpColor: '#089981',
-      wickDownColor: '#f23645',
+      borderUpColor: '#131722',
+      borderDownColor: '#131722',
+      wickUpColor: '#131722',
+      wickDownColor: '#131722',
     });
     const line = chart.addLineSeries({ color: '#2962ff', lineWidth: 2, visible: false });
     const vol = chart.addHistogramSeries({ priceFormat: { type: 'volume' }, priceScaleId: '' });
@@ -350,6 +399,7 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
         horzLines: { visible: settings.showHorzGrid, color: settings.horzGridColor },
       },
       crosshair: {
+        mode: magnetOn ? CrosshairMode.Magnet : CrosshairMode.Normal,
         vertLine: { color: settings.crosshairColor },
         horzLine: { color: settings.crosshairColor },
       },
@@ -397,7 +447,8 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
 
     volRef.current?.applyOptions({ visible: showVol && settings.showVolume });
     syncPriceLines(candlesDataRef.current, settings);
-  }, [dark, settings, showVol, symbolItem.symbol, timeframe]);
+    redrawSvg();
+  }, [dark, settings, showVol, magnetOn, hideDrawings, symbolItem.symbol, timeframe]);
 
   useEffect(() => {
     candleRef.current?.applyOptions({ visible: chartType === 'candle' });
@@ -488,7 +539,7 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
           title: 'Level',
         })
       );
-      setTool('cursor');
+      if (!stayInDrawing) setTool('cursor');
       showMsg(`Horizontal level at ${price.toFixed(2)}`);
       return;
     }
@@ -505,12 +556,16 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
         p2: price,
       });
       draftRef.current = null;
-      setTool('cursor');
+      if (!stayInDrawing) setTool('cursor');
       redrawSvg();
     }
   };
 
   const clearDrawings = () => {
+    if (lockedOn) {
+      showMsg('Drawings are locked');
+      return;
+    }
     drawingsRef.current = [];
     priceLinesRef.current.forEach((l) => candleRef.current?.removePriceLine(l));
     priceLinesRef.current = [];
@@ -518,92 +573,125 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
     showMsg('Drawings cleared');
   };
 
+  const toolBtnCls = (active: boolean) =>
+    `grid h-9 w-9 place-items-center rounded-md transition ${
+      active
+        ? 'bg-[#f0f3fa] text-[#2962ff] dark:bg-[#2a2e39]'
+        : 'text-[#131722] hover:bg-[#f0f3fa] dark:text-[#d1d4dc] dark:hover:bg-[#2a2e39]'
+    }`;
+
   return (
-    <div className="flex h-full gap-2">
-      <aside className="glass-panel flex w-12 flex-col items-center gap-1.5 py-2.5">
-        <button onClick={() => setTool('cursor')} className={`rounded-lg p-2 ${tool === 'cursor' ? 'bg-blue-600/15 text-blue-600' : 'text-slate-500 hover:bg-slate-500/10'}`} title="Crosshair">
-          <Crosshair className="h-4 w-4" />
-        </button>
-        <button onClick={() => setTool('trend')} className={`rounded-lg p-2 ${tool === 'trend' ? 'bg-blue-600/15 text-blue-600' : 'text-slate-500 hover:bg-slate-500/10'}`} title="Trend Line">
-          <TrendingUp className="h-4 w-4" />
-        </button>
-        <button onClick={() => setTool('hline')} className={`rounded-lg p-2 ${tool === 'hline' ? 'bg-blue-600/15 text-blue-600' : 'text-slate-500 hover:bg-slate-500/10'}`} title="Horizontal Line">
-          <Minus className="h-4 w-4" />
-        </button>
-        <button onClick={() => setTool('box')} className={`rounded-lg p-2 ${tool === 'box' ? 'bg-blue-600/15 text-blue-600' : 'text-slate-500 hover:bg-slate-500/10'}`} title="FVG Box">
-          <Square className="h-4 w-4" />
-        </button>
-        <div className="my-1 h-px w-6 bg-slate-400/25" />
-        <button onClick={() => setShowEma((v) => !v)} className={`rounded-lg p-2 text-xs font-bold ${showEma ? 'text-blue-600' : 'text-slate-400'}`} title="EMA 20">
-          EMA
-        </button>
-        <button onClick={() => setShowVol((v) => !v)} className={`rounded-lg p-2 ${showVol ? 'text-emerald-600' : 'text-slate-400'}`} title="Volume">
-          <BarChart2 className="h-4 w-4" />
-        </button>
-        <div className="my-1 h-px w-6 bg-slate-400/25" />
-        <button onClick={clearDrawings} className="rounded-lg p-2 text-slate-500 hover:text-rose-500" title="Clear Drawings">
-          <Trash2 className="h-4 w-4" />
+    <div className="flex h-full gap-[3px]">
+      <aside className="tv-surface flex w-[52px] flex-col items-center justify-between py-1.5 select-none">
+        <div className="flex flex-col items-center gap-0.5">
+          <button onClick={() => setTool('cursor')} className={toolBtnCls(tool === 'cursor')} title="Crosshair">
+            <Crosshair className="h-[18px] w-[18px]" />
+          </button>
+          <button onClick={() => setTool('trend')} className={toolBtnCls(tool === 'trend')} title="Trend line">
+            <TrendingUp className="h-[18px] w-[18px]" />
+          </button>
+          <button onClick={() => setTool('hline')} className={toolBtnCls(tool === 'hline')} title="Horizontal line">
+            <Minus className="h-[18px] w-[18px]" />
+          </button>
+          <button onClick={() => setTool('fib')} className={toolBtnCls(tool === 'fib')} title="Fib retracement">
+            <AlignJustify className="h-[18px] w-[18px]" />
+          </button>
+          <button onClick={() => setTool('box')} className={toolBtnCls(tool === 'box')} title="Rectangle / FVG Box">
+            <Square className="h-[18px] w-[18px]" />
+          </button>
+          <button onClick={() => showMsg('Brush tool coming soon')} className={toolBtnCls(false)} title="Brush">
+            <Brush className="h-[18px] w-[18px]" />
+          </button>
+          <button onClick={() => showMsg('Text annotation coming soon')} className={toolBtnCls(false)} title="Text">
+            <Type className="h-[18px] w-[18px]" />
+          </button>
+
+          <div className="my-1 h-px w-7 bg-[#e0e3eb] dark:bg-[#2a2e39]" />
+
+          <button onClick={() => setTool('measure')} className={toolBtnCls(tool === 'measure')} title="Measure">
+            <Ruler className="h-[18px] w-[18px]" />
+          </button>
+          <button onClick={() => chartRef.current?.timeScale().fitContent()} className={toolBtnCls(false)} title="Zoom / Fit">
+            <ZoomIn className="h-[18px] w-[18px]" />
+          </button>
+
+          <div className="my-1 h-px w-7 bg-[#e0e3eb] dark:bg-[#2a2e39]" />
+
+          <button onClick={() => setMagnetOn((v) => !v)} className={toolBtnCls(magnetOn)} title="Magnet mode (OHLC snap)">
+            <Magnet className="h-[18px] w-[18px]" />
+          </button>
+          <button onClick={() => setStayInDrawing((v) => !v)} className={toolBtnCls(stayInDrawing)} title="Stay in drawing mode">
+            <span className="text-[11px] font-bold">Pin</span>
+          </button>
+          <button onClick={() => setLockedOn((v) => !v)} className={toolBtnCls(lockedOn)} title="Lock all drawings">
+            <Lock className="h-[18px] w-[18px]" />
+          </button>
+          <button onClick={() => setHideDrawings((v) => !v)} className={toolBtnCls(hideDrawings)} title="Hide all drawings">
+            {hideDrawings ? <EyeOff className="h-[18px] w-[18px]" /> : <Eye className="h-[18px] w-[18px]" />}
+          </button>
+
+          <div className="my-1 h-px w-7 bg-[#e0e3eb] dark:bg-[#2a2e39]" />
+
+          <button onClick={() => setShowEma((v) => !v)} className={toolBtnCls(showEma)} title="EMA 20">
+            <span className="text-[11px] font-bold">EMA</span>
+          </button>
+          <button onClick={() => setShowVol((v) => !v)} className={toolBtnCls(showVol)} title="Volume">
+            <BarChart2 className="h-[18px] w-[18px]" />
+          </button>
+        </div>
+
+        <button
+          onClick={clearDrawings}
+          className="grid h-9 w-9 place-items-center rounded-md text-[#787b86] hover:bg-[#f0f3fa] hover:text-[#f23645] dark:hover:bg-[#2a2e39]"
+          title="Remove drawings"
+        >
+          <Trash2 className="h-[18px] w-[18px]" />
         </button>
       </aside>
 
-      <main className="glass-panel relative flex-1 overflow-hidden">
-        <div className="pointer-events-none absolute left-4 top-3 z-10 flex flex-col gap-1.5">
+      <main className="tv-surface relative flex-1 overflow-hidden">
+        {/* Top-left TradingView legend + OHLC + SELL/BUY */}
+        <div className="pointer-events-none absolute left-3 top-2.5 z-10 flex flex-col gap-1">
           {settings.showTitle && (
-            <div className="flex items-center gap-2 text-sm font-bold">
+            <div className="flex flex-wrap items-center gap-1.5 text-[13px] font-semibold">
               {settings.showLogo && (
                 <span
-                  className="grid h-5 w-5 place-items-center rounded-full text-[10px] font-bold text-white"
+                  className="grid h-[18px] w-[18px] place-items-center rounded-full text-[9px] font-bold text-white"
                   style={{ backgroundColor: symbolItem.color }}
                 >
                   {symbolItem.tag}
                 </span>
               )}
-              <span>
+              <span className="text-[#131722] dark:text-[#d1d4dc]">
                 {settings.titleMode === 'Ticker'
                   ? `${symbolItem.symbol} \u00B7 ${timeframe}`
                   : `${symbolItem.name} \u00B7 ${timeframe} \u00B7 ${symbolItem.exchange}`}
               </span>
               {settings.showMarketStatus && (
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-600">
-                  <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-emerald-500" />
-                  {liveBadge}
+                <span
+                  title={liveBadge}
+                  className="inline-flex items-center gap-1 text-[11px] font-normal text-[#089981]"
+                >
+                  <span className="h-2 w-2 rounded-full bg-[#089981]" />
+                  <span>{liveBadge}</span>
                 </span>
               )}
               {settings.countdownToBarClose && (
-                <span className="rounded-md bg-slate-500/15 px-2 py-0.5 text-[11px] font-semibold tabular-nums text-slate-600 dark:text-slate-300">
+                <span className="rounded bg-[#f0f3fa] px-1.5 py-0.5 text-[11px] font-medium tabular-nums text-[#787b86] dark:bg-[#2a2e39]">
                   {countdown}
                 </span>
               )}
             </div>
           )}
 
-          {settings.showBuySell && hudBar && (
-            <div className="pointer-events-auto flex items-center gap-2">
-              <button
-                onClick={() => showMsg(`SELL ${symbolItem.symbol} @ ${hudBar.close}`)}
-                className="flex min-w-[74px] flex-col items-center rounded-lg border border-rose-400/60 bg-white/85 px-2.5 py-0.5 text-xs font-bold text-rose-500 backdrop-blur dark:bg-slate-900/80"
-              >
-                <span className="tabular-nums">{hudBar.close}</span>
-                <span className="text-[9px] font-semibold">SELL</span>
-              </button>
-              <button
-                onClick={() => showMsg(`BUY ${symbolItem.symbol} @ ${hudBar.close}`)}
-                className="flex min-w-[74px] flex-col items-center rounded-lg border border-blue-400/60 bg-white/85 px-2.5 py-0.5 text-xs font-bold text-blue-600 backdrop-blur dark:bg-slate-900/80"
-              >
-                <span className="tabular-nums">{hudBar.close}</span>
-                <span className="text-[9px] font-semibold">BUY</span>
-              </button>
-            </div>
-          )}
-
           {(settings.showOhlc || settings.showBarChange || settings.showVolumeStatus) && hudBar && (
-            <div className="flex flex-wrap gap-3 text-xs tabular-nums text-slate-500">
+            <div className="flex flex-wrap items-center gap-2 text-xs tabular-nums text-[#787b86]">
               {settings.showOhlc && (
                 <>
-                  <span>O <b className="text-slate-800 dark:text-slate-100">{hudBar.open}</b></span>
-                  <span>H <b className="text-slate-800 dark:text-slate-100">{hudBar.high}</b></span>
-                  <span>L <b className="text-slate-800 dark:text-slate-100">{hudBar.low}</b></span>
-                  <span>C <b className={hudBar.close >= hudBar.open ? 'text-emerald-600' : 'text-rose-500'}>{hudBar.close}</b></span>
+                  <span>O<b className={`ml-0.5 font-normal ${hudBar.close >= hudBar.open ? 'text-[#089981]' : 'text-[#f23645]'}`}>{hudBar.open}</b></span>
+                  <span>H<b className={`ml-0.5 font-normal ${hudBar.close >= hudBar.open ? 'text-[#089981]' : 'text-[#f23645]'}`}>{hudBar.high}</b></span>
+                  <span>L<b className={`ml-0.5 font-normal ${hudBar.close >= hudBar.open ? 'text-[#089981]' : 'text-[#f23645]'}`}>{hudBar.low}</b></span>
+                  <span>C<b className={`ml-0.5 font-normal ${hudBar.close >= hudBar.open ? 'text-[#089981]' : 'text-[#f23645]'}`}>{hudBar.close}</b></span>
                 </>
               )}
               {settings.showBarChange && (() => {
@@ -611,16 +699,56 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
                 const pct = hudBar.open ? (diff / hudBar.open) * 100 : 0;
                 const sign = diff >= 0 ? '+' : '';
                 return (
-                  <span className={diff >= 0 ? 'font-semibold text-emerald-600' : 'font-semibold text-rose-500'}>
+                  <span className={diff >= 0 ? 'text-[#089981]' : 'text-[#f23645]'}>
                     {`${sign}${diff.toFixed(2)} (${sign}${pct.toFixed(2)}%)`}
                   </span>
                 );
               })()}
               {settings.showVolumeStatus && (
-                <span>Vol <b className="text-slate-800 dark:text-slate-100">{hudBar.volume.toLocaleString()}</b></span>
+                <span>Vol <b className="font-normal text-[#131722] dark:text-[#d1d4dc]">{hudBar.volume.toLocaleString()}</b></span>
               )}
             </div>
           )}
+
+          {settings.showBuySell && hudBar && (
+            <div className="pointer-events-auto mt-0.5 flex items-center gap-1.5">
+              <button
+                onClick={() => showMsg(`SELL ${symbolItem.symbol} @ ${hudBar.close}`)}
+                className="flex min-w-[70px] flex-col items-center rounded border border-[#f23645] bg-white/95 px-2 py-0.5 text-[11px] font-bold leading-tight text-[#f23645] hover:bg-[#f23645]/10 dark:bg-[#131722]/90"
+              >
+                <span className="tabular-nums">{hudBar.close}</span>
+                <span className="text-[9px] font-semibold">SELL</span>
+              </button>
+              <span className="text-[11px] tabular-nums text-[#787b86]">0.0</span>
+              <button
+                onClick={() => showMsg(`BUY ${symbolItem.symbol} @ ${hudBar.close}`)}
+                className="flex min-w-[70px] flex-col items-center rounded border border-[#2962ff] bg-white/95 px-2 py-0.5 text-[11px] font-bold leading-tight text-[#2962ff] hover:bg-[#2962ff]/10 dark:bg-[#131722]/90"
+              >
+                <span className="tabular-nums">{hudBar.close}</span>
+                <span className="text-[9px] font-semibold">BUY</span>
+              </button>
+            </div>
+          )}
+        </div>
+
+        {/* Floating Favorite Drawing Tools Bar */}
+        <div className="absolute right-20 top-10 z-20 hidden items-center gap-0.5 rounded-md border border-[#e0e3eb] bg-white/95 px-1.5 py-1 shadow-md sm:flex dark:border-[#2a2e39] dark:bg-[#1e222d]/95">
+          <GripVertical className="mr-0.5 h-3.5 w-3.5 text-[#787b86]" />
+          <button onClick={() => setTool('trend')} title="Trend line" className={`rounded p-1 ${tool === 'trend' ? 'bg-[#f0f3fa] text-[#2962ff] dark:bg-[#2a2e39]' : 'hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]'}`}>
+            <TrendingUp className="h-4 w-4" />
+          </button>
+          <button onClick={() => setTool('hline')} title="Horizontal line" className={`rounded p-1 ${tool === 'hline' ? 'bg-[#f0f3fa] text-[#2962ff] dark:bg-[#2a2e39]' : 'hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]'}`}>
+            <Minus className="h-4 w-4" />
+          </button>
+          <button onClick={() => setTool('box')} title="Rectangle" className={`rounded p-1 ${tool === 'box' ? 'bg-[#f0f3fa] text-[#2962ff] dark:bg-[#2a2e39]' : 'hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]'}`}>
+            <Square className="h-4 w-4" />
+          </button>
+          <button onClick={() => setTool('fib')} title="Fib retracement" className={`rounded p-1 ${tool === 'fib' ? 'bg-[#f0f3fa] text-[#2962ff] dark:bg-[#2a2e39]' : 'hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]'}`}>
+            <AlignJustify className="h-4 w-4" />
+          </button>
+          <button onClick={() => setTool('measure')} title="Measure" className={`rounded p-1 ${tool === 'measure' ? 'bg-[#f0f3fa] text-[#2962ff] dark:bg-[#2a2e39]' : 'hover:bg-[#f0f3fa] dark:hover:bg-[#2a2e39]'}`}>
+            <Ruler className="h-4 w-4" />
+          </button>
         </div>
 
         <div ref={containerRef} className="h-full w-full" />
@@ -632,21 +760,26 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
           }`}
         />
 
+        {/* Subtle bottom-left TradingView watermark mark */}
+        <div className="pointer-events-none absolute bottom-8 left-3 z-10 text-[13px] font-bold tracking-tight text-[#131722]/75 dark:text-[#d1d4dc]/50">
+          TradingView
+        </div>
+
         {settings.currencyAndUnit !== 'Hidden' && (
-          <div className="pointer-events-none absolute right-14 top-2.5 z-10 rounded bg-slate-500/15 px-2 py-0.5 text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+          <div className="pointer-events-none absolute right-16 top-2 z-10 rounded border border-[#e0e3eb] bg-white/90 px-2 py-0.5 text-[11px] font-medium text-[#131722] dark:border-[#2a2e39] dark:bg-[#1e222d]/90 dark:text-[#d1d4dc]">
             USD
           </div>
         )}
 
         {settings.scaleModes !== 'Hidden' && (
-          <div className="absolute bottom-8 right-14 z-10 flex gap-1">
+          <div className="absolute bottom-8 right-16 z-10 flex gap-1">
             <button
               onClick={() => {
                 const scaleId = settings.scalesPlacement === 'Left' ? 'left' : 'right';
                 chartRef.current?.priceScale(scaleId).applyOptions({ autoScale: true });
               }}
               title="Auto scale"
-              className="rounded border border-slate-400/30 bg-white/80 px-1.5 py-0.5 text-[10px] font-bold text-slate-600 backdrop-blur hover:bg-slate-200/70 dark:bg-slate-900/80 dark:text-slate-300"
+              className="rounded border border-[#e0e3eb] bg-white/90 px-1.5 py-0.5 text-[11px] font-semibold text-[#131722] hover:bg-[#f0f3fa] dark:border-[#2a2e39] dark:bg-[#1e222d]/90 dark:text-[#d1d4dc]"
             >
               A
             </button>
@@ -654,10 +787,10 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
               <button
                 onClick={onToggleLogScale}
                 title="Logarithmic scale"
-                className={`rounded border px-1.5 py-0.5 text-[10px] font-bold backdrop-blur ${
+                className={`rounded border px-1.5 py-0.5 text-[11px] font-semibold ${
                   settings.logScale
-                    ? 'border-blue-500/50 bg-blue-600/20 text-blue-600'
-                    : 'border-slate-400/30 bg-white/80 text-slate-600 hover:bg-slate-200/70 dark:bg-slate-900/80 dark:text-slate-300'
+                    ? 'border-[#2962ff] bg-[#2962ff]/15 text-[#2962ff]'
+                    : 'border-[#e0e3eb] bg-white/90 text-[#131722] hover:bg-[#f0f3fa] dark:border-[#2a2e39] dark:bg-[#1e222d]/90 dark:text-[#d1d4dc]'
                 }`}
               >
                 L
@@ -667,7 +800,7 @@ const TradingChart = forwardRef<TradingChartHandle, TradingChartProps>(function 
         )}
 
         {toast && (
-          <div className="absolute bottom-4 left-4 z-20 rounded-xl bg-slate-900 px-3.5 py-2 text-xs text-white shadow-lg">
+          <div className="absolute bottom-9 left-1/2 z-20 -translate-x-1/2 rounded-md bg-[#131722] px-3 py-1.5 text-xs text-white shadow-lg dark:bg-[#2a2e39]">
             {toast}
           </div>
         )}
