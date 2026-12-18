@@ -1,0 +1,43 @@
+@import "tailwindcss";
+
+:root {
+  --bg-mesh: radial-gradient(circle at 12% 18%, rgba(41, 98, 255, 0.14), transparent 42%),
+             radial-gradient(circle at 86% 14%, rgba(8, 153, 129, 0.13), transparent 40%),
+             radial-gradient(circle at 75% 88%, rgba(168, 85, 247, 0.10), transparent 45%),
+             #eef2f9;
+  --glass: rgba(255, 255, 255, 0.72);
+  --glass-strong: rgba(255, 255, 255, 0.88);
+  --border-glass: rgba(255, 255, 255, 0.85);
+  --border-outer: rgba(15, 23, 42, 0.08);
+  --text-main: #0f172a;
+  --text-muted: #64748b;
+}
+
+.dark {
+  --bg-mesh: radial-gradient(circle at 14% 16%, rgba(41, 98, 255, 0.22), transparent 42%),
+             radial-gradient(circle at 85% 18%, rgba(16, 185, 129, 0.16), transparent 40%),
+             radial-gradient(circle at 75% 88%, rgba(139, 92, 246, 0.16), transparent 45%),
+             #070b14;
+  --glass: rgba(15, 23, 42, 0.65);
+  --glass-strong: rgba(15, 23, 42, 0.85);
+  --border-glass: rgba(255, 255, 255, 0.12);
+  --border-outer: rgba(255, 255, 255, 0.08);
+  --text-main: #f1f5f9;
+  --text-muted: #94a3b8;
+}
+
+body {
+  background: var(--bg-mesh);
+  color: var(--text-main);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.glass-panel {
+  background: var(--glass);
+  backdrop-filter: blur(24px) saturate(185%);
+  -webkit-backdrop-filter: blur(24px) saturate(185%);
+  border: 1px solid var(--border-glass);
+  outline: 1px solid var(--border-outer);
+  border-radius: 14px;
+}
