@@ -1,27 +1,50 @@
 import { DEFAULT_CHART_SETTINGS, type ChartSettings } from '@/types/chartSettings';
+import type {
+  ActiveIndicator,
+  ChartStyleType,
+  PaperOrder,
+  PriceAlert,
+  RightPanelTab,
+} from '@/types/chartTools';
 import type { Timeframe } from '@/types/market';
 
-export type RightPanelTab = 'watchlist' | 'alerts' | 'objects' | 'trading' | null;
+export type { RightPanelTab } from '@/types/chartTools';
 
 export interface WorkspaceState {
   symbol: string;
   timeframe: Timeframe;
   dark: boolean;
-  chartType: 'candle' | 'line';
+  chartType: ChartStyleType;
+  layoutName: string;
+  compareSymbol: string | null;
   ethEnabled: boolean;
   rightTab: RightPanelTab;
+  indicators: ActiveIndicator[];
+  alerts: PriceAlert[];
+  orders: PaperOrder[];
   settings: ChartSettings;
 }
 
-const STORAGE_KEY = 'tv_workspace_v1';
+const STORAGE_KEY = 'tv_workspace_v2';
+
+export const DEFAULT_INDICATORS: ActiveIndicator[] = [
+  { id: 'ind_fvg', type: 'fvg', name: 'FVG / iFVG (Fair Value Gap)', params: '10', visible: true, color: '#089981' },
+  { id: 'ind_ema20', type: 'ema20', name: 'EMA', params: '20', visible: true, color: '#2962ff' },
+  { id: 'ind_vol', type: 'volume', name: 'Volume', params: 'SMA', visible: true, color: '#089981' },
+];
 
 export const DEFAULT_WORKSPACE_STATE: WorkspaceState = {
   symbol: 'BTCUSDT',
   timeframe: '5m',
   dark: false,
-  chartType: 'candle',
+  chartType: 'candles',
+  layoutName: 'Unnamed',
+  compareSymbol: null,
   ethEnabled: true,
   rightTab: 'watchlist',
+  indicators: DEFAULT_INDICATORS,
+  alerts: [],
+  orders: [],
   settings: DEFAULT_CHART_SETTINGS,
 };
 
@@ -34,6 +57,9 @@ export function loadWorkspaceState(): WorkspaceState {
     return {
       ...DEFAULT_WORKSPACE_STATE,
       ...parsed,
+      indicators: Array.isArray(parsed.indicators) ? parsed.indicators : DEFAULT_INDICATORS,
+      alerts: Array.isArray(parsed.alerts) ? parsed.alerts : [],
+      orders: Array.isArray(parsed.orders) ? parsed.orders : [],
       settings: {
         ...DEFAULT_CHART_SETTINGS,
         ...(parsed.settings ?? {}),
